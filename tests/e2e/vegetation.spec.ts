@@ -47,15 +47,18 @@ test('loads dense grass, trees, bushes and wind at runtime', async ({ page }) =>
     let treeLods = 0;
     let billboards = 0;
     let sprites = 0;
+    let treeShadowCasters = 0;
     trees.object?.traverse((object) => {
       const entry = object as typeof object & {
         isLOD?: boolean;
         isInstancedMesh?: boolean;
         isSprite?: boolean;
+        isMesh?: boolean;
       };
       if (entry.isLOD) treeLods++;
       if (entry.isInstancedMesh) billboards++;
       if (entry.isSprite) sprites++;
+      if (entry.isMesh && object.castShadow) treeShadowCasters++;
     });
     let nearestTreeDistance = Infinity;
     trees.object?.traverse((object) => {
@@ -76,6 +79,7 @@ test('loads dense grass, trees, bushes and wind at runtime', async ({ page }) =>
       treeLods,
       billboardMeshes: billboards,
       sprites,
+      treeShadowCasters,
       nearestTreeDistance,
       windStrength: wind?.uniforms.uWindStrength.value ?? 0,
     };
@@ -90,6 +94,7 @@ test('loads dense grass, trees, bushes and wind at runtime', async ({ page }) =>
   expect(info.bushes).toBeGreaterThan(0);
   expect(info.treeLods).toBeGreaterThanOrEqual(info.nearTrees);
   expect(info.billboardMeshes).toBeGreaterThan(0);
+  expect(info.treeShadowCasters).toBeGreaterThanOrEqual(info.nearTrees);
   expect(info.windStrength).toBeGreaterThan(0);
   expect(errors).toEqual([]);
 });

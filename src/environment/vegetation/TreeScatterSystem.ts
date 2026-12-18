@@ -482,7 +482,7 @@ export class TreeScatterSystem implements System<Engine> {
       lod.scale.setScalar(scale);
       lod.traverse((object) => {
         if ((object as Mesh).isMesh) {
-          object.castShadow = false;
+          object.castShadow = true;
           object.receiveShadow = true;
         }
       });
@@ -495,10 +495,11 @@ export class TreeScatterSystem implements System<Engine> {
     const clone = cloneSkinned(species.gltf.scene);
     const lod = buildLodInstance(clone, TREE_LOD_DISTANCES);
     if (lod instanceof LOD) {
-      lod.levels.forEach((level, index) => {
+      lod.levels.forEach((level) => {
         level.object.traverse((object) => {
           if ((object as Mesh).isMesh) {
-            object.castShadow = index === 0;
+            // Every LOD level casts: at range distance the visible trees are LOD1/LOD2.
+            object.castShadow = true;
             object.receiveShadow = true;
           }
         });

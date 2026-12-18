@@ -1,4 +1,4 @@
-import { Group, LOD, MathUtils, type Object3D } from 'three';
+import { Group, LOD, MathUtils, type Mesh, type Object3D } from 'three';
 import type { Engine } from '@core/Engine';
 import { SystemOrder, type System } from '@core/SystemRegistry';
 import type { TerrainSystem } from '@environment/terrain/TerrainSystem';
@@ -211,6 +211,13 @@ export class VenueLayoutSystem implements System<Engine> {
       const clone = clones[i]!;
       this.assetUrls.add(item.asset);
       const object = buildLodInstance(clone);
+      // Structures/props must participate in the CSM sun shadow maps and receive them.
+      object.traverse((child) => {
+        if ((child as Mesh).isMesh) {
+          child.castShadow = true;
+          child.receiveShadow = true;
+        }
+      });
       const [x, z] = item.position;
       const y = terrain.getHeightAt(x, z) + (item.yOffset ?? 0);
       object.position.set(x, y, z);
