@@ -128,6 +128,14 @@ Grass, trees, bushes and wind live in `src/environment/vegetation/`:
 - **Regenerate:** `npm run vegetation:generate` (mask from splat/height/layout) and `npm run assets:optimize`; tree GLBs/impostors come from `tools/blender/scripts/build_vegetation_assets.py`.
 - **Budgets:** `VegetationBudget.ts` scales blade/tree/bush counts for Low/Medium/High/Ultra. See [`docs/vegetation.md`](docs/vegetation.md).
 
+## First-person shotgun (US-3.1)
+
+`WeaponSystem` (`src/gameplay/WeaponSystem.ts`) loads the Blender-built over-and-under shotgun with gloved hands (`assets-src/weapons/weapon_shotgun_ou/weapon_shotgun_ou.glb`) and draws it in a dedicated weapon-camera pass on `RenderLayer.Weapon` (55° FOV, depth cleared, never clips the world). The skinned rig (`root`, `gun`, `barrels`, `lever`, `hand_r`, `hand_l`) has eight clips: `idle`, `mount`, `unmount`, `fire`, `open`, `eject`, `load`, `close`.
+
+- **Animation state machine:** `WeaponAnimator` wraps `AnimationMixer` with cross-fades, one-shots that return to `idle` or hold (`next: null`); debug **Weapon** buttons play every clip; left click triggers `fire`, right mouse triggers `mount`/`unmount`.
+- **Procedural sway:** `WeaponSway.ts` adds breathing, movement bob and mouse-look lag to a sway pivot.
+- **Assets/docs:** `tools/blender/scripts/build_weapon_asset.py`; details in [`docs/weapon.md`](docs/weapon.md).
+
 ## Lighting
 
 Physically based lighting (`src/rendering/lighting/`, US-2.1) comes from an HDR sky (`LightingSystem.loadSky()`):

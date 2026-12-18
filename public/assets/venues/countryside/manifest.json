@@ -1,7 +1,7 @@
 {
   "$schema": "../../../../schemas/asset-manifest.schema.json",
   "id": "countryside",
-  "version": 3,
+  "version": 4,
   "preload": [
     {
       "key": "terrain",
@@ -161,6 +161,12 @@
       "type": "texture",
       "url": "veg/impostors/veg_tree_pine_impostor_BaseColor.webp",
       "bytes": 20082
+    },
+    {
+      "key": "weapon.shotgun_ou",
+      "type": "gltf",
+      "url": "weapons/weapon_shotgun_ou/weapon_shotgun_ou.glb",
+      "bytes": 3347996
     }
   ],
   "lazy": []

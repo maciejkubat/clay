@@ -1,6 +1,7 @@
 import { WindSystem } from '@environment/vegetation/WindSystem';
 import { PlayerLook } from '@gameplay/PlayerLook';
 import { PlayerMovement } from '@gameplay/PlayerMovement';
+import { WeaponSystem } from '@gameplay/WeaponSystem';
 import { ControlsPanel } from '@ui/ControlsPanel';
 import { config } from './config';
 import { Engine, type EngineOptions } from './Engine';
@@ -26,11 +27,14 @@ export class Game {
   readonly states: StateMachine<GameStatePayloads, Game>;
   /** Actions from keyboard and mouse (US-9.1). */
   readonly input: InputManager;
+  /** First-person over-and-under shotgun view model (US-3.1). */
+  readonly weapon: WeaponSystem;
   readonly controlsPanel: ControlsPanel;
 
   constructor(options: GameOptions) {
     this.engine = new Engine(options);
     this.input = new InputManager();
+    this.weapon = new WeaponSystem();
     this.controlsPanel = new ControlsPanel({ showOpenButton: options.controlsButton ?? true });
     this.states = new StateMachine<GameStatePayloads, Game>({
       context: this,
@@ -54,6 +58,7 @@ export class Game {
     void this.engine.systems.add(new WindSystem());
     void this.engine.systems.add(new PlayerMovement());
     void this.engine.systems.add(new PlayerLook());
+    void this.engine.systems.add(this.weapon);
     void this.engine.systems.add(this.controlsPanel);
 
     if (config.debug) {
