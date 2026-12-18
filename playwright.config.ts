@@ -16,9 +16,9 @@ const chrome = process.env.PW_CHANNEL ?? 'chrome';
 const e2e = { baseURL: `http://localhost:${E2E_PORT}` };
 const prod = { baseURL: `http://localhost:${PROD_PORT}` };
 const smoke = /smoke\/.*\.spec\.ts$/;
-// Smoke tests boot the real scene (terrain + HDR sky) twice in the reload test. On CI's
-// software WebGL a single boot can take ~20 s, so 30 s total was too tight and timed out mid-click.
-const SMOKE_TIMEOUT = 60_000;
+// Smoke tests boot the real scene (terrain + HDR sky + range layout) twice in the reload test.
+// On CI's software WebGL a single boot can take ~20-40 s, so give each test plenty of headroom.
+const SMOKE_TIMEOUT = 120_000;
 
 /**
  * Browser tests (Playwright):
