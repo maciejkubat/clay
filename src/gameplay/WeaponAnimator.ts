@@ -54,6 +54,7 @@ export class WeaponAnimator {
     | undefined;
   private sequence: WeaponAnimation[] = [];
   private sequenceDone: (() => void) | undefined;
+  private sequenceOnClip: ((clip: WeaponAnimation) => void) | undefined;
   private readonly onFinishedListener = (event: FinishedEvent) => this.handleFinished(event);
 
   constructor(mixer: AnimationMixer, clips: readonly AnimationClip[]) {
@@ -114,6 +115,7 @@ export class WeaponAnimator {
     // Starting any clip directly cancels a queued sequence.
     this.sequence = [];
     this.sequenceDone = undefined;
+    this.sequenceOnClip = undefined;
     return true;
   }
 
@@ -124,7 +126,11 @@ export class WeaponAnimator {
    */
   playSequence(
     names: readonly WeaponAnimation[],
-    options: { onFinished?: () => void } = {},
+    options: {
+      onFinished?: () => void;
+      /** Called as soon as each clip in the sequence starts (e.g. on `eject`). */
+      onClip?: (clip: WeaponAnimation) => void;
+    } = {},
   ): boolean {
     if (names.length === 0) return false;
     for (const name of names) if (!this.actions.has(name)) return false;
@@ -133,6 +139,8 @@ export class WeaponAnimator {
     // play() cancels any old queue; install this sequence after it starts.
     this.sequence = rest;
     this.sequenceDone = options.onFinished;
+    this.sequenceOnClip = options.onClip;
+    options.onClip?.(first!);
     return true;
   }
 
@@ -157,6 +165,7 @@ export class WeaponAnimator {
     this.oneShot = undefined;
     this.sequence = [];
     this.sequenceDone = undefined;
+    this.sequenceOnClip = undefined;
     this._current = undefined;
   }
 
@@ -169,14 +178,18 @@ export class WeaponAnimator {
       const nextClip = this.sequence.shift()!;
       const remaining = this.sequence;
       const done = this.sequenceDone;
+      const onClip = this.sequenceOnClip;
       // Preserve the queue/continuation while play() clears them.
       this.play(nextClip, { loop: false, clamp: true, next: null });
       this.sequence = remaining;
       this.sequenceDone = done;
+      this.sequenceOnClip = onClip;
+      onClip?.(nextClip);
       return;
     }
     const sequenceDone = this.sequenceDone;
     this.sequenceDone = undefined;
+    this.sequenceOnClip = undefined;
     onFinished?.();
     sequenceDone?.();
     if (next) this.playLoop(next);

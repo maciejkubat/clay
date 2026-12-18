@@ -269,7 +269,13 @@ export class WeaponSystem implements System<Engine> {
     if (!this._animator || this._reloading) return;
     this._reloading = true;
     this._mounted = true;
+    const spent = Math.max(0, 2 - this._shells);
     const started = this._animator.playSequence(['open', 'eject', 'load', 'close'], {
+      onClip: (clip) => {
+        if (clip === 'eject' && spent > 0) {
+          this.engine?.events.emit('weapon:eject', { count: spent });
+        }
+      },
       onFinished: () => {
         this._reloading = false;
         this._shells = 2;

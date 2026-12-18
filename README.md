@@ -134,6 +134,7 @@ Grass, trees, bushes and wind live in `src/environment/vegetation/`:
 
 - **Animation state machine:** `WeaponAnimator` wraps `AnimationMixer` with cross-fades, one-shots that return to `idle` or hold (`next: null`); debug **Weapon** buttons play every clip; left click triggers `fire`, right mouse triggers `mount`/`unmount`.
 - **Procedural sway:** `WeaponSway.ts` adds breathing, movement bob and mouse-look lag to a sway pivot.
+- **Spent shells (T-1.6.2):** opening the gun after firing ejects pooled 12-gauge hulls from the receiver; `SpentShellSystem` (`game.spentShells`) simulates gravity, tumbling, terrain bounces, settles them near the stand and recycles them after a lifetime cap/fade.
 - **Assets/docs:** `tools/blender/scripts/build_weapon_asset.py`; details in [`docs/weapon.md`](docs/weapon.md).
 
 ## Lighting

@@ -13,4 +13,6 @@ export type GameEvents = {
   /** Mouse captured for aiming or released (Esc, focus loss). `raw`: unaccelerated movement. */
   'input:pointerlock': { locked: boolean; raw: boolean };
   'input:bindings': { bindings: ActionBindings };
+  /** Spent shotgun shells ejected when the action opens (T-1.6.2). */
+  'weapon:eject': { count: number };
 };
