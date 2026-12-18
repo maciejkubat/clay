@@ -28,7 +28,6 @@
     "test:perf:update": "playwright test --project=perf --update-snapshots",
     "test:smoke": "playwright test --project=smoke-*",
     "test:e2e": "playwright test --project=e2e",
-    "test:e2e": "playwright test",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",

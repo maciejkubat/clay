@@ -159,7 +159,12 @@ export class ControlsPanel implements System<Engine> {
 
   close(): void {
     if (!this.dialog?.open) return;
-    this.dialog.close(); // 'close' event restores input
+    // Resume input synchronously: the dialog's 'close' event is fired asynchronously, so a
+    // key pressed right after closing (or a reload on the next tick) would otherwise still
+    // see input suspended.
+    this.endCapture();
+    if (this.input) this.input.state.suspended = false;
+    this.dialog.close();
   }
 
   dispose(): void {
@@ -239,6 +244,7 @@ export class ControlsPanel implements System<Engine> {
       }
     });
     dialog.addEventListener('close', () => {
+      // Also handle closes that don't go through close() (e.g. native dialog dismissal).
       this.endCapture();
       if (this.input) this.input.state.suspended = false;
       this.openButton?.focus();
