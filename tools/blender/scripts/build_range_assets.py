@@ -793,8 +793,23 @@ def build_debris_scene():
         children.append(obj)
     for obj in children:
         triangulate(obj)
-        obj.parent = root
-    export_glb(os.path.join(ASSET_ROOT, "fx", "fx_clay_debris", "fx_clay_debris.glb"), [root, *children])
+    # Merge into one orange and one black mesh: two draw calls instead of seven per scatter
+    # cluster (there are ~27 clusters in the venue layout).
+    orange = [o for o in children if o.data.materials[0].name == "M_clay_orange"]
+    black = [o for o in children if o.data.materials[0].name == "M_clay_black"]
+    merged = []
+    if orange:
+        mesh = triangulate(join_parts(orange, "fx_clay_debris_orange"))
+        mesh.parent = root
+        merged.append(mesh)
+    if black:
+        mesh = triangulate(join_parts(black, "fx_clay_debris_black"))
+        mesh.parent = root
+        merged.append(mesh)
+    export_glb(
+        os.path.join(ASSET_ROOT, "fx", "fx_clay_debris", "fx_clay_debris.glb"),
+        [root, *merged],
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -971,4 +986,5 @@ def main():
         print(" ", os.path.relpath(path, PROJECT_ROOT), os.path.getsize(path), "bytes")
 
 
-main()
+if not globals().get("CLAY_SKIP_MAIN"):
+    main()
