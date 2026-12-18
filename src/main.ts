@@ -2,6 +2,7 @@ import { Color, REVISION } from 'three';
 import { detectCapabilities, detectWebGPU } from '@core/capabilities';
 import { config } from '@core/config';
 import { Game } from '@core/Game';
+import { loadPreviewVenue } from '@environment/previewVenue';
 import { showUnsupportedScreen } from '@ui/UnsupportedScreen';
 import type { DebugTools } from './debug';
 import './style.css';
@@ -33,6 +34,7 @@ async function boot(game: Game): Promise<void> {
     debugTools = await installDebugTools(game);
   }
   await game.start();
+  await loadPreviewVenue(game.engine);
 }
 
 // Check WebGL 2 before creating the engine; show a friendly page instead of a blank screen
@@ -51,8 +53,8 @@ if (!capabilities.webgl2) {
 }
 
 if (game) {
-  // Placeholder sky until the environment is built (US-1.4)
-  game.engine.scene.background = new Color(0x87a9c9);
+  // Sky color while the venue loads (the real sky comes with US-1.4)
+  game.engine.scene.background = new Color(0x9fb8d0);
   if (__DEBUG__) {
     const { gpu, softwareRendering, maxTextureSize } = capabilities;
     void detectWebGPU().then((webgpu) =>

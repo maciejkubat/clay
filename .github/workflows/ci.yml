@@ -39,6 +39,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
+      - uses: ./.github/actions/lfs-public-assets # unit tests read the terrain heightmap
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
@@ -62,8 +63,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
-        with:
-          lfs: true # game assets in public/assets are stored in Git LFS
+      # Game assets in public/assets are stored in Git LFS (assets-src isn't needed)
+      - uses: ./.github/actions/lfs-public-assets
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
@@ -86,6 +87,7 @@ jobs:
       PERF_BASELINE_KEY: ci-windows-latest
     steps:
       - uses: actions/checkout@v7
+      - uses: ./.github/actions/lfs-public-assets # the game loads the terrain
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc

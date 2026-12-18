@@ -46,6 +46,31 @@ test('benchmark scene matches baseline after a fixed number of frames', async ({
   });
 });
 
+test('terrain scene matches baseline (shaded and LOD view)', async ({ page }) => {
+  await openScene(page, 'terrain', 1);
+  await page.evaluate(() => window.__clayTest!.step(2));
+  await expect(page.locator('canvas')).toHaveScreenshot('terrain.png', { timeout: 30_000 });
+
+  // LOD debug view: catches selection and morphing regressions
+  await page.evaluate(() => {
+    const engine = (window as unknown as { clay: { engine: TerrainEngine } }).clay.engine;
+    const material = engine.systems.get('terrain').terrain.material;
+    material.params.debugView = 1;
+    material.syncParams();
+    window.__clayTest!.step(1);
+  });
+  await expect(page.locator('canvas')).toHaveScreenshot('terrain-lod.png', { timeout: 30_000 });
+});
+
+/** Just enough typing to reach the terrain material from the page. */
+interface TerrainEngine {
+  systems: {
+    get(name: 'terrain'): {
+      terrain: { material: { params: { debugView: number }; syncParams(): void } };
+    };
+  };
+}
+
 test('unknown scenes fail with a clear message', async ({ page }) => {
   await page.goto('/?scene=does-not-exist');
   await expect(page.locator('body')).toHaveAttribute('data-test-error', /Unknown test scene/);

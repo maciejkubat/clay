@@ -79,6 +79,10 @@ export class AssetLoader {
     return this.load('environment', url);
   }
 
+  loadBinary(url: string): Promise<ArrayBuffer> {
+    return this.load('binary', url);
+  }
+
   async loadJSON<T = unknown>(url: string): Promise<T> {
     return (await this.load('json', url)) as T;
   }
@@ -146,6 +150,8 @@ export class AssetLoader {
         return this.backends.environment(url);
       case 'json':
         return this.backends.json(url);
+      case 'binary':
+        return this.backends.binary(url);
       case 'texture': {
         const texture = await this.backends.texture(url);
         texture.colorSpace =
@@ -177,6 +183,7 @@ function disposeValue(type: AssetType, value: unknown): void {
       (value as AssetTypeMap['texture']).dispose();
       break;
     case 'json':
+    case 'binary':
       break;
   }
 }

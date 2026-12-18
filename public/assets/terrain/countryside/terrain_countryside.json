@@ -1,0 +1,35 @@
+{
+  "$schema": "../../../schemas/terrain.schema.json",
+  "id": "countryside",
+  "seed": 20261218,
+  "size": 1024,
+  "heightScale": 120,
+  "heightmap": "terrain/countryside/terrain_countryside_Height.png",
+  "splatmap": "terrain/countryside/terrain_countryside_Splat.png",
+  "macro": {
+    "texture": "terrain/countryside/terrain_countryside_Macro.png",
+    "scale": 160
+  },
+  "layers": [
+    {
+      "name": "grass",
+      "path": "terrain/layers/terrain_grass/terrain_grass",
+      "tileSize": 2
+    },
+    {
+      "name": "dirt",
+      "path": "terrain/layers/terrain_dirt/terrain_dirt",
+      "tileSize": 1.3
+    },
+    {
+      "name": "gravel",
+      "path": "terrain/layers/terrain_gravel/terrain_gravel",
+      "tileSize": 3
+    },
+    {
+      "name": "rock",
+      "path": "terrain/layers/terrain_rock/terrain_rock",
+      "tileSize": 6
+    }
+  ]
+}

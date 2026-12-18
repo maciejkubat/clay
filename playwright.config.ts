@@ -44,7 +44,8 @@ export default defineConfig({
   use: {
     viewport: { width: 640, height: 360 },
     deviceScaleFactor: 1,
-    trace: 'retain-on-failure',
+    // No screencast frames: on Windows, file locks on them made context cleanup flaky (EBUSY)
+    trace: { mode: 'retain-on-failure', screenshots: false },
   },
   expect: {
     toHaveScreenshot: {

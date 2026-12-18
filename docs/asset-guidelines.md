@@ -124,7 +124,8 @@ General rules:
    The pipeline ([`scripts/optimize-assets.ts`](../scripts/optimize-assets.ts)) does, per glTF/GLB:
    dedupe, instancing, weld, prune, animation resampling, texture resize (max 2048, power of two),
    **KTX2** compression (UASTC for normal/ORM, ETC1S for color) and **Meshopt** geometry compression.
-   Other files (HDR, EXR, JSON, audio) are copied unchanged.
+   **Standalone textures** named with a map suffix (`_BaseColor`, `_Emissive`, `_Normal`, `_ORM`, e.g. terrain layers) are resized and converted to WebP: color maps lossy (quality 90), data maps near-lossless (each channel within ±4/255; lossy WebP would bleed between packed channels). A `_pipeline.json` file in a folder overrides settings for that folder and below, e.g. `{ "maxTextureSize": 1024 }` in `assets-src/terrain/layers/`.
+   Other files (HDR, EXR, JSON, audio, heightmaps, splat maps) are copied unchanged.
 
 3. Check the printed size report. Then commit both `assets-src/` and `public/assets/` (Git LFS stores the binaries).
 

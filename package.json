@@ -16,6 +16,7 @@
     "analyze": "npm run typecheck && vite build --mode analyze",
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.test.json && tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.e2e.json",
     "assets:optimize": "node scripts/optimize-assets.ts",
+    "terrain:generate": "node scripts/generate-terrain.ts",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:update": "vitest run -u",

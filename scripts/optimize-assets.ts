@@ -14,6 +14,9 @@ import { Logger } from '@gltf-transform/core';
 import {
   isKtxAvailable,
   optimizeFile,
+  optimizeStandaloneTexture,
+  readFolderConfig,
+  standaloneTextureKind,
   type GeometryCompression,
   type TextureMode,
 } from './lib/asset-pipeline.ts';
@@ -175,6 +178,30 @@ async function main(): Promise<void> {
           `  \x1b[31m✗\x1b[0m ${rel}: ${error instanceof Error ? error.message : String(error)}`,
         );
       }
+    } else if (standaloneTextureKind(file)) {
+      const out = join(outputDir, rel.slice(0, -ext.length) + '.webp');
+      if (!args.force && (await isUpToDate(file, out))) {
+        skipped++;
+        continue;
+      }
+      try {
+        const config = await readFolderConfig(file, inputDir);
+        const maxSize = config.maxTextureSize ?? maxTextureSize;
+        const kind = standaloneTextureKind(file)!;
+        const r = await optimizeStandaloneTexture(file, out, { kind, maxSize });
+        optimized++;
+        totalIn += r.inputBytes;
+        totalOut += r.outputBytes;
+        console.log(
+          `  [32m✓[0m ${rel}  ${formatBytes(r.inputBytes)} -> ${formatBytes(r.outputBytes)}` +
+            `  ${r.width}x${r.height} webp (${kind === 'color' ? 'lossy' : 'near-lossless'})`,
+        );
+      } catch (error) {
+        failed++;
+        console.error(
+          `  [31m✗[0m ${rel}: ${error instanceof Error ? error.message : String(error)}`,
+        );
+      }
     } else {
       const out = join(outputDir, rel);
       if (!args.force && (await isUpToDate(file, out))) {
@@ -191,7 +218,7 @@ async function main(): Promise<void> {
   console.log(
     `\n${optimized} optimized, ${copied} copied, ${skipped} up to date` +
       (failed ? `, \x1b[31m${failed} failed\x1b[0m` : '') +
-      (optimized ? `  |  models ${formatBytes(totalIn)} -> ${formatBytes(totalOut)}` : ''),
+      (optimized ? `  |  ${formatBytes(totalIn)} -> ${formatBytes(totalOut)}` : ''),
   );
   if (failed) process.exit(1);
 }
