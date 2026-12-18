@@ -1,0 +1,4 @@
+[lfs]
+	# We don't use LFS file locking. Without this, `git push` fails in the pre-push
+	# hook: GitHub rejects the anonymous lock-verification request with 403.
+	locksverify = false
