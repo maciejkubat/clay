@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import type { Game } from '../../src/core/Game';
+import type { TerrainSystem } from '../../src/environment/terrain/TerrainSystem';
 
 /**
  * Keyboard/mouse input end to end (US-9.1), in the e2e build where `window.clay` exposes the
@@ -60,6 +61,40 @@ test('rebinding in the Controls panel changes which key fires the action', async
   await page.keyboard.down('KeyR');
   expect(await page.evaluate(() => window.clay.input.state.isDown('reload'))).toBe(false);
   await page.keyboard.up('KeyR');
+});
+
+test('WASD moves the player relative to where they look and follows the terrain', async ({
+  page,
+}) => {
+  await boot(page);
+  // Wait for the preview venue to place the player on the terrain
+  await page.waitForFunction(() => window.clay.engine.rig.root.position.y > 1);
+  await page.locator('canvas[data-engine]').focus();
+
+  const start = await page.evaluate(() => {
+    const p = window.clay.engine.rig.root.position;
+    const terrain = window.clay.engine.systems.get<TerrainSystem>('terrain');
+    return { x: p.x, z: p.z, ground: terrain ? terrain.getHeightAt(p.x, p.z) : 0 };
+  });
+
+  await page.keyboard.down('KeyW');
+  await expect
+    .poll(() => page.evaluate(() => window.clay.engine.rig.root.position.z))
+    .toBeLessThan(start.z - 0.1);
+  await page.keyboard.up('KeyW');
+  const afterW = await page.evaluate(() => {
+    const p = window.clay.engine.rig.root.position;
+    const terrain = window.clay.engine.systems.get<TerrainSystem>('terrain');
+    return { x: p.x, y: p.y, z: p.z, ground: terrain ? terrain.getHeightAt(p.x, p.z) : 0 };
+  });
+  expect(afterW.x).toBeCloseTo(start.x, 3);
+  expect(afterW.y).toBeCloseTo(afterW.ground, 2);
+
+  await page.keyboard.down('KeyD');
+  await expect
+    .poll(() => page.evaluate(() => window.clay.engine.rig.root.position.x))
+    .toBeGreaterThan(afterW.x + 0.1);
+  await page.keyboard.up('KeyD');
 });
 
 test('clicking the canvas locks the pointer and mouse movement turns the camera', async ({

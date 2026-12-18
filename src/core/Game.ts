@@ -1,4 +1,5 @@
 import { PlayerLook } from '@gameplay/PlayerLook';
+import { PlayerMovement } from '@gameplay/PlayerMovement';
 import { ControlsPanel } from '@ui/ControlsPanel';
 import { config } from './config';
 import { Engine, type EngineOptions } from './Engine';
@@ -49,6 +50,7 @@ export class Game {
       update: (dt, alpha) => this.states.update(dt, alpha),
     });
     void this.engine.systems.add(this.input);
+    void this.engine.systems.add(new PlayerMovement());
     void this.engine.systems.add(new PlayerLook());
     void this.engine.systems.add(this.controlsPanel);
 

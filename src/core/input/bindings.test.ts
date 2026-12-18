@@ -39,6 +39,10 @@ describe('bindings', () => {
 
   it('gives each action its default binding', () => {
     const bindings = defaultBindings();
+    expect(bindings.moveForward).toEqual(['Key:KeyW']);
+    expect(bindings.moveBackward).toEqual(['Key:KeyS']);
+    expect(bindings.moveLeft).toEqual(['Key:KeyA']);
+    expect(bindings.moveRight).toEqual(['Key:KeyD']);
     expect(bindings.fire).toEqual(['Mouse:0']);
     expect(bindings.pull).toEqual(['Key:Space']);
     expect(actionFor(bindings, 'Key:KeyR')).toBe('reload');

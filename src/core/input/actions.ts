@@ -6,6 +6,10 @@
  * Mouse look is an analog input handled separately (sensitivity and invert-Y in settings).
  */
 export const ACTIONS = {
+  moveForward: { label: 'Move forward', defaults: ['Key:KeyW'] },
+  moveBackward: { label: 'Move backward', defaults: ['Key:KeyS'] },
+  moveLeft: { label: 'Move left', defaults: ['Key:KeyA'] },
+  moveRight: { label: 'Move right', defaults: ['Key:KeyD'] },
   fire: { label: 'Fire', defaults: ['Mouse:0'] },
   mount: { label: 'Mount gun', defaults: ['Mouse:2'] },
   pull: { label: 'Call "Pull!"', defaults: ['Key:Space'] },
