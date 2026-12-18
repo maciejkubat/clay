@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/maciejkubat/clay/schemas/asset-manifest.schema.json",
+  "title": "Clay Shooting 3D asset manifest",
+  "description": "Assets a venue preloads and lazy-loads. Validated at runtime by parseManifest() in src/core/assets/AssetManifest.ts; keep both in sync.",
+  "type": "object",
+  "required": ["id", "version", "preload"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "id": { "type": "string", "minLength": 1, "description": "Venue id, matches the folder name" },
+    "version": { "type": "integer", "description": "Bump when the asset list changes" },
+    "preload": {
+      "type": "array",
+      "description": "Loaded behind the loading screen before the venue starts",
+      "items": { "$ref": "#/$defs/entry" }
+    },
+    "lazy": {
+      "type": "array",
+      "description": "Loaded on demand",
+      "items": { "$ref": "#/$defs/entry" }
+    }
+  },
+  "$defs": {
+    "entry": {
+      "type": "object",
+      "required": ["key", "type", "url"],
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9_.-]*$",
+          "description": "Unique id used in code"
+        },
+        "type": { "enum": ["gltf", "texture", "environment", "json"] },
+        "url": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Relative to the asset root (VITE_ASSET_BASE_URL)"
+        },
+        "bytes": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Approximate size, weights the progress bar"
+        },
+        "colorSpace": {
+          "enum": ["srgb", "linear"],
+          "description": "Textures only: srgb for color maps, linear for data maps"
+        },
+        "repeat": { "type": "boolean", "description": "Textures only: repeat wrapping for tiling" },
+        "anisotropy": { "type": "number", "minimum": 1, "description": "Textures only" }
+      }
+    }
+  }
+}

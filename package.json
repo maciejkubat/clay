@@ -13,6 +13,7 @@
     "preview": "vite preview",
     "analyze": "npm run typecheck && vite build --mode analyze",
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.node.json",
+    "assets:optimize": "node scripts/optimize-assets.ts",
     "test": "vitest run",
     "test:watch": "vitest",
     "coverage": "vitest run --coverage",

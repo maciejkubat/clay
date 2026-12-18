@@ -8,6 +8,8 @@
     "allowJs": true,
     "checkJs": true,
     "verbatimModuleSyntax": true,
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true,
     "moduleDetection": "force",
     "isolatedModules": true,
     "noEmit": true,
@@ -16,5 +18,5 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true
   },
-  "include": ["vite.config.ts", "eslint.config.js"]
+  "include": ["vite.config.ts", "eslint.config.js", "scripts/**/*.ts"]
 }

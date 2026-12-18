@@ -61,14 +61,20 @@ _This epic comes first because every other epic depends on it._
 - [x] **T-12.2.8** Write a camera rig abstraction (player head, weapon camera, spectator) that leaves room for later WebXR support (Dev). _3h_
   - `src/rendering/CameraRig.ts` uses a hierarchy of root (station), head (eye height plus yaw/pitch, pitch clamped to ±89°), player camera and weapon camera (own FOV, Weapon layer). A separate spectator camera starts at the player's view. `setXRMode()` hands the head pose to the headset. Layer ids are in `src/rendering/RenderLayer.ts` (World, Weapon, Debug).
 
-### US-12.3: Asset pipeline `[M1]`
+### US-12.3: Asset pipeline `[M1]` ✅ Done (2026-12-18)
 
-- [ ] **T-12.3.1** Write `docs/asset-guidelines.md`: units, axis, naming, LOD suffixes, ORM channel packing, texel density (Art). _3h_
-- [ ] **T-12.3.2** Write a Blender glTF export preset and a checklist (Art). _2h_
-- [ ] **T-12.3.3** Write the `scripts/optimize-assets` script with `gltf-transform` (KTX2 UASTC/ETC1S, Meshopt, texture resizing, dedupe, prune) (Dev). _6h_
-- [ ] **T-12.3.4** Write the `AssetLoader` service: GLTFLoader + KTX2Loader + MeshoptDecoder + DRACOLoader + RGBELoader/EXRLoader, with caching (Dev). _5h_
-- [ ] **T-12.3.5** Write an asset manifest per venue (JSON) for preloading and lazy loading (Dev). _3h_
-- [ ] **T-12.3.6** Create `docs/assets-licenses.md` and a license-tracking template (Art). _1h_
+- [x] **T-12.3.1** Write `docs/asset-guidelines.md`: units, axis, naming, LOD suffixes, ORM channel packing, texel density (Art). _3h_
+  - `docs/asset-guidelines.md` covers units and axes (1 unit = 1 m, front faces Blender -Y, which becomes three.js +Z), pivots, naming (`<category>_<name>`, `_LOD<n>`, `_COL`, `M_`, `MK_` markers, map suffixes), folder layout, triangle budgets per asset type, PBR rules (ORM = R:AO G:Roughness B:Metallic, OpenGL normal maps, color spaces), texel density by distance, LODs, animation rules, pipeline usage and venue manifests.
+- [x] **T-12.3.2** Write a Blender glTF export preset and a checklist (Art). _2h_
+  - The preset is `tools/blender/presets/operator/export_scene.gltf/clay_game_glb.py` and shows in Blender as "Clay Game Glb". It sets GLB, selected objects only, +Y up, modifiers applied, tangents, extras, actions as animations, and no Draco. It only sets properties the installed exporter version has. `tools/blender/README.md` explains installation and use, and the export checklist is in `docs/asset-guidelines.md`. **Not yet tested inside Blender** (no Blender in this environment). The Python compiles.
+- [x] **T-12.3.3** Write the `scripts/optimize-assets` script with `gltf-transform` (KTX2 UASTC/ETC1S, Meshopt, texture resizing, dedupe, prune) (Dev). _6h_
+  - `npm run assets:optimize` runs `scripts/optimize-assets.ts`, with the logic in `scripts/lib/asset-pipeline.ts`. It mirrors `assets-src/` into `public/assets/` and processes only changed files (`--force` rebuilds all). Steps: dedup, instance, weld, resample, prune, resize to at most 2048 px, then KTX2 (UASTC for normal/ORM, ETC1S for color) and Meshopt (`--draco` optional). `.gltf` side files are embedded, and other files are copied. It prints a size report per file. KTX2 needs KTX-Software 4.4+. Without it the script falls back to WebP with a warning, and `--require-ktx2` makes it fail instead (for release builds). Has unit tests. Verified end to end with a generated sample (44.8 MB to 2.0 MB). **The KTX2 path is not yet verified** because KTX-Software isn't installed on this machine.
+- [x] **T-12.3.4** Write the `AssetLoader` service: GLTFLoader + KTX2Loader + MeshoptDecoder + DRACOLoader + RGBELoader/EXRLoader, with caching (Dev). _5h_
+  - `src/core/assets/AssetLoader.ts` is available as `engine.assets`, and `engine.loadingManager` tracks progress. It loads glTF, textures (KTX2 or images, with color space, repeat and anisotropy options), environment maps (HDR or EXR, using `HDRLoader` because `RGBELoader` is deprecated in r180+) and JSON. Concurrent requests for the same asset are fetched once, failures are not cached, `instantiate()` makes skinned-safe clones, and `release()`, `releaseAll()` and `dispose()` free GPU memory. The three.js loaders sit in `threeBackends.ts`, so tests can use fakes. The Basis and Draco decoders are copied to `/decoders/` by `vite-plugin-static-copy`. Verified in headless Chrome: a Meshopt GLB and a Draco GLB with WebP textures both loaded.
+- [x] **T-12.3.5** Write an asset manifest per venue (JSON) for preloading and lazy loading (Dev). _3h_
+  - `src/core/assets/AssetManifest.ts` provides `parseManifest()` (validates and reports every issue at once), `AssetBundle` (`preload(onProgress)` weighted by `bytes`, `load(key, type)` for lazy entries, `get(key, type)` with a type check, `release()`) and `loadManifest()`. The JSON schema is `schemas/asset-manifest.schema.json`, which gives editor autocompletion. `public/assets/venues/countryside/manifest.json` is created with empty lists until art arrives.
+- [x] **T-12.3.6** Create `docs/assets-licenses.md` and a license-tracking template (Art). _1h_
+  - It lists allowed and disallowed licenses, common sources, how to add an entry, and register tables per category (models, textures, HDRIs, audio, fonts, decoders) with a template row. The bundled Basis and Draco decoders (Apache-2.0) are already recorded.
 - **Dep:** T-12.3.4 needs T-12.2.1.
 
 ### US-12.4: Debug & profiling tools `[M1]`

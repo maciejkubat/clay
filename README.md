@@ -9,6 +9,7 @@ A photorealistic 3D clay pigeon shooting game for the browser, built with [three
 
 - **Node.js** 22.22.1 or newer (`node -v`)
 - **Git LFS** for binary assets (models, textures, audio): <https://git-lfs.com>
+- **KTX-Software 4.4+** (`ktx` on PATH) to build KTX2 textures with `npm run assets:optimize`. Optional for code-only work: <https://github.com/KhronosGroup/KTX-Software/releases>
 
 ## Getting started
 
@@ -22,26 +23,32 @@ npm run dev              # http://localhost:5173
 
 ## Scripts
 
-| Command             | Description                                                    |
-| ------------------- | -------------------------------------------------------------- |
-| `npm run dev`       | Start the Vite dev server with HMR                             |
-| `npm run build`     | Type-check and build for production into `dist/`               |
-| `npm run preview`   | Serve the production build locally                             |
-| `npm run analyze`   | Production build plus bundle size report at `dist/stats.html`  |
-| `npm test`          | Run unit tests once (`test:watch` for watch mode)              |
-| `npm run coverage`  | Unit tests with coverage report in `coverage/`                 |
-| `npm run typecheck` | Run the TypeScript compiler without emitting files             |
-| `npm run lint`      | Lint with ESLint (`lint:fix` to auto-fix)                      |
-| `npm run format`    | Format all files with Prettier (`format:check` to verify only) |
+| Command                   | Description                                                         |
+| ------------------------- | ------------------------------------------------------------------- |
+| `npm run dev`             | Start the Vite dev server with HMR                                  |
+| `npm run build`           | Type-check and build for production into `dist/`                    |
+| `npm run preview`         | Serve the production build locally                                  |
+| `npm run analyze`         | Production build plus bundle size report at `dist/stats.html`       |
+| `npm run assets:optimize` | Optimize `assets-src/` into `public/assets/` (see asset guidelines) |
+| `npm test`                | Run unit tests once (`test:watch` for watch mode)                   |
+| `npm run coverage`        | Unit tests with coverage report in `coverage/`                      |
+| `npm run typecheck`       | Run the TypeScript compiler without emitting files                  |
+| `npm run lint`            | Lint with ESLint (`lint:fix` to auto-fix)                           |
+| `npm run format`          | Format all files with Prettier (`format:check` to verify only)      |
 
 A pre-commit hook runs ESLint and Prettier on staged files (lint-staged).
 
 ## Project structure
 
 ```
-public/assets/      Static game assets (glTF, KTX2, HDRI, audio), stored in Git LFS
+assets-src/         Source asset exports (Git LFS), input of `npm run assets:optimize`
+public/assets/      Optimized game assets (GLB, KTX2, HDRI, audio) and venue manifests
+schemas/            JSON schemas (asset manifest)
+scripts/            Build tooling (asset optimization pipeline)
+tools/blender/      Blender glTF export preset
 src/
   core/             Engine, game loop, state machine, events, config
+  core/assets/      AssetLoader (glTF/KTX2/HDR/EXR, caching) and venue manifests
   rendering/        Renderer setup, post-processing, materials, shaders
   environment/      Terrain, vegetation, sky, weather, venues
   gameplay/         Shotgun, disciplines, scoring, game modes
@@ -81,9 +88,22 @@ VITE_MAX_PIXEL_RATIO=1.5
 
 Never put secrets in env files. Everything in `VITE_*` ends up in the public bundle.
 
+## Assets
+
+Artists: read [`docs/asset-guidelines.md`](docs/asset-guidelines.md) (units, naming, budgets, export checklist) and install the Blender preset from [`tools/blender/`](tools/blender/README.md). Record third-party assets in [`docs/assets-licenses.md`](docs/assets-licenses.md).
+
+In code, load assets through `engine.assets` or a venue manifest:
+
+```ts
+const bundle = await loadManifest(engine.assets, 'venues/countryside/manifest.json');
+await bundle.preload((progress) => updateLoadingBar(progress));
+const trapHouse = bundle.get('trap_house', 'gltf').scene;
+```
+
 ## Tech stack
 
 - three.js r187 (pinned), TypeScript 6 (strict), Vite 8
 - Vitest 5 for unit tests
 - ESLint 10 (typescript-eslint, type-aware rules) and Prettier 3
 - Husky and lint-staged for Git hooks, Git LFS for assets
+- gltf-transform, Meshopt and KTX-Software for the asset pipeline

@@ -1,0 +1,7 @@
+{
+  "$schema": "../../../../schemas/asset-manifest.schema.json",
+  "id": "countryside",
+  "version": 1,
+  "preload": [],
+  "lazy": []
+}
