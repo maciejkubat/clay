@@ -1,0 +1,9 @@
+{
+  // Unit tests (Vitest, Node environment): app settings plus Node types
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": ["vite/client", "node"]
+  },
+  "include": ["src"],
+  "exclude": []
+}

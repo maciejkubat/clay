@@ -7,7 +7,7 @@ A photorealistic 3D clay pigeon shooting game for the browser, built with [three
 
 ## Requirements
 
-- **Node.js** 22.22.1 or newer (`node -v`)
+- **Node.js** 22.22.1 or newer (`node -v`). CI uses the version in `.nvmrc` (24)
 - **Git LFS** for binary assets (models, textures, audio): <https://git-lfs.com>
 - **KTX-Software 4.4+** (`ktx` on PATH) to build KTX2 textures with `npm run assets:optimize`. Optional for code-only work: <https://github.com/KhronosGroup/KTX-Software/releases>
 
@@ -89,6 +89,58 @@ VITE_MAX_PIXEL_RATIO=1.5
 ```
 
 Never put secrets in env files. Everything in `VITE_*` ends up in the public bundle.
+
+## Testing
+
+| Command                      | What it runs                                                                                                                |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `npm test`                   | Unit tests (Vitest, Node). `npm run coverage` for a coverage report                                                         |
+| `npm run test:update`        | Unit tests, rewriting golden files and snapshots after an intentional change                                                |
+| `npm run test:visual`        | Visual regression: screenshots of deterministic test scenes vs `tests/visual/__screenshots__/`                              |
+| `npm run test:visual:update` | Re-record visual baselines (review the diff in `playwright-report/` first)                                                  |
+| `npm run test:perf`          | Frame-time benchmark vs `tests/perf/baseline.json` (skips if this machine has no baseline)                                  |
+| `npm run test:perf:update`   | Record the perf baseline for this machine (`PERF_BASELINE_KEY`, default `<os>-<arch>`)                                      |
+| `npm run test:smoke`         | Production build boots in Chrome, Edge, Firefox, WebKit and mobile emulation (`npx playwright install firefox webkit` once) |
+
+Browser tests (`tests/`, Playwright) build the game with `vite build --mode e2e`. That's an optimized build that includes the debug test harness. They render with SwiftShader (software WebGL), so results don't depend on the GPU. They use the installed Google Chrome. Set `PW_CHANNEL=chromium` to use Playwright's own browser (`npx playwright install chromium`).
+
+- **Test scenes** live in `src/debug/testScenes/`. Open one in the dev server with `/?scene=primitives&seed=1`. In that mode `window.__clayTest` drives frames with synthetic time (`step()`, `renderFrame()`, `benchmark()`).
+- **Screenshot baselines are per OS** (`*-win32.png`, `*-linux.png`). Record the Linux ones on Linux or in CI before enabling the check there.
+- **Golden files** for deterministic simulations: `expectGolden(name, data)` from `src/test-utils/golden.ts` compares numeric series with tolerance against `__golden__/` files next to the test.
+
+## CI and deployment
+
+GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs on every push to `main` and every pull request:
+
+| Job       | What it does                                                                                          |
+| --------- | ----------------------------------------------------------------------------------------------------- |
+| `checks`  | Lint, format check, typecheck, unit tests with coverage                                               |
+| `build`   | Production build (uploaded as the `dist` artifact)                                                    |
+| `browser` | Visual regression, cross-browser smoke tests, perf benchmark (Windows runner, matching the baselines) |
+| `deploy`  | Cloudflare Pages: **production** from `main`, a **preview URL** for every PR (posted as a PR comment) |
+
+### One-time Cloudflare setup
+
+1. In Cloudflare: **My Profile → API Tokens → Create Token → Create Custom Token** with permission **Account → Cloudflare Pages → Edit**, limited to your account.
+2. Copy your **Account ID** (Workers & Pages overview, right sidebar).
+3. In GitHub: **Settings → Secrets and variables → Actions**, add `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
+
+The first deploy creates the Pages project `clay` (Direct Upload, production branch `main`). Don't also connect the repo through Cloudflare's Git integration. Without the secrets, the deploy job is skipped with a notice.
+
+### Headers and caching
+
+`public/_headers` sets cache and security headers. HTML always revalidates, hashed files in `/static/` are cached forever, and game assets in `/assets/` are cached for an hour with background revalidation. Cloudflare compresses responses (Brotli) automatically.
+
+```bash
+npm run build && npm run preview:pages        # local Cloudflare Pages emulation on :8788
+npm run deploy:check -- http://localhost:8788 # or a deployed URL, e.g. https://clay.pages.dev
+```
+
+The deploy job runs `deploy:check` against every new deployment.
+
+### Perf baseline for CI
+
+The benchmark skips on CI until a baseline for the runner exists. To record one, run the workflow manually (**Actions → CI → Run workflow**, tick _update-perf-baseline_). Download the `perf-baseline` artifact, copy its `ci-windows-latest` entry into `tests/perf/baseline.json`, and commit.
 
 ## Debug tools
 

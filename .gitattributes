@@ -39,3 +39,6 @@
 # Video
 *.mp4    filter=lfs diff=lfs merge=lfs -text
 *.webm   filter=lfs diff=lfs merge=lfs -text
+
+# Test baselines stay in plain Git (small, and CI shouldn't need LFS to compare them)
+tests/**/*.png !filter !diff !merge -text

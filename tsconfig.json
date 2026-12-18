@@ -33,5 +33,7 @@
       "@ui/*": ["./src/ui/*"]
     }
   },
-  "include": ["src"]
+  "include": ["src"],
+  // Tests are checked by tsconfig.test.json (they may use Node APIs)
+  "exclude": ["src/**/*.test.ts", "src/**/testBackends.ts", "src/test-utils"]
 }
