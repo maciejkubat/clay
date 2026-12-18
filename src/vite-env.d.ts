@@ -1,7 +1,7 @@
 /// <reference types="vite/client" />
 
 interface ImportMetaEnv {
-  /** Enables debug overlays, logging and dev-only tools. */
+  /** "true" bundles debug tools into a production build (see __DEBUG__). */
   readonly VITE_DEBUG: string;
   /** Upper bound for renderer pixel ratio, to keep fill rate in budget. */
   readonly VITE_MAX_PIXEL_RATIO: string;
@@ -15,3 +15,9 @@ interface ImportMeta {
 
 /** Injected by vite.config.ts from package.json. */
 declare const __APP_VERSION__: string;
+
+/**
+ * Compile-time debug flag (vite.config.ts): true on the dev server, in tests and with
+ * VITE_DEBUG=true. Wrap debug-only code in `if (__DEBUG__)` so production builds drop it.
+ */
+declare const __DEBUG__: boolean;

@@ -49,6 +49,8 @@ tools/blender/      Blender glTF export preset
 src/
   core/             Engine, game loop, state machine, events, config
   core/assets/      AssetLoader (glTF/KTX2/HDR/EXR, caching) and venue manifests
+  core/debug/       Debug registry (tunable parameters, no-op in production)
+  debug/            Dev-only tools: lil-gui panel, stats overlay, free-fly camera
   rendering/        Renderer setup, post-processing, materials, shaders
   environment/      Terrain, vegetation, sky, weather, venues
   gameplay/         Shotgun, disciplines, scoring, game modes
@@ -87,6 +89,27 @@ VITE_MAX_PIXEL_RATIO=1.5
 ```
 
 Never put secrets in env files. Everything in `VITE_*` ends up in the public bundle.
+
+## Debug tools
+
+Development builds (`npm run dev`) include a debug panel, a stats overlay, debug drawing and a free-fly camera. Production builds leave them out entirely (`__DEBUG__` compile-time flag). Set `VITE_DEBUG=true` in `.env.local` to include them in a build anyway.
+
+| Key     | Action                                                                                         |
+| ------- | ---------------------------------------------------------------------------------------------- |
+| `` ` `` | Toggle the debug panel (lil-gui)                                                               |
+| `Alt+1` | Toggle the stats overlay (FPS, frame ms, draw calls, triangles, textures, memory)              |
+| `Alt+2` | Toggle debug drawing                                                                           |
+| `Alt+3` | Toggle the free-fly camera: WASD/arrows, Q/E down/up, Shift fast, right-drag look, wheel speed |
+
+In code, register tunable values and draw helpers. Both are no-ops in production:
+
+```ts
+engine.debug.folder('Wind').number(wind, 'speed', { min: 0, max: 30 }).monitor(wind, 'gust');
+engine.debugDraw.arrow(origin, windDirection, wind.speed, { color: 0x00aaff });
+engine.debugDraw.path(trajectoryPoints, { duration: 2, xray: true });
+```
+
+The panel's **copy values (JSON)** button copies all current values so you can paste tuned numbers back into code. The running game is available as `window.clay` in the browser console.
 
 ## Assets
 

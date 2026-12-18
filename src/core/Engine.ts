@@ -1,8 +1,10 @@
 import { type LoadingManager, Scene, WebGLRenderer } from 'three';
 import { CameraRig, type CameraRigOptions } from '@rendering/CameraRig';
+import { DebugDraw } from '@rendering/DebugDraw';
 import { AssetLoader } from './assets/AssetLoader';
 import { createThreeBackends } from './assets/threeBackends';
 import { config } from './config';
+import { DebugRegistry } from './debug/DebugRegistry';
 import { EventBus } from './EventBus';
 import type { GameEvents } from './events';
 import { GameLoop, type GameLoopOptions } from './GameLoop';
@@ -23,9 +25,10 @@ export interface EngineOptions {
 
 /**
  * Owns the renderer, scene, camera rig, game loop and the shared services every system uses
- * (systems, world, events, rng, assets). Game-specific flow (states, modes) lives outside, in `Game`.
+ * (systems, world, events, rng, assets, debug). Game-specific flow (states, modes) lives outside,
+ * in `Game`.
  *
- * Frame order: fixed steps (systems.fixedUpdate) -> systems.update -> render.
+ * Frame order: fixed steps (systems.fixedUpdate) -> systems.update -> debugDraw flush -> render.
  */
 export class Engine {
   readonly container: HTMLElement;
@@ -40,6 +43,10 @@ export class Engine {
   readonly assets: AssetLoader;
   /** Tracks every file the asset loaders fetch; drives the loading screen (T-8.4.1). */
   readonly loadingManager: LoadingManager;
+  /** Tunable parameters for the dev-only debug panel. No-op in production builds. */
+  readonly debug = new DebugRegistry(__DEBUG__);
+  /** Immediate-mode debug lines. Disabled by default; toggled from the debug panel. */
+  readonly debugDraw = new DebugDraw();
 
   private maxPixelRatio: number;
   private running = false;
@@ -60,22 +67,22 @@ export class Engine {
       stencil: false,
     });
     this.renderer.domElement.tabIndex = 0; // focusable, for keyboard input and pointer lock
+    // Reset per frame (not per render call) so multi-pass frames report their full cost
+    this.renderer.info.autoReset = false;
     this.container.appendChild(this.renderer.domElement);
 
-    const backends = createThreeBackends(this.renderer, {
-      decoderPath: `${import.meta.env.BASE_URL}decoders/`,
-    });
+    const backends = createThreeBackends(this.renderer);
     this.loadingManager = backends.manager;
     this.assets = new AssetLoader(backends, { baseUrl: config.assetBaseUrl });
 
     this.rig = new CameraRig(options.camera);
-    this.scene.add(this.rig.root);
+    this.scene.add(this.rig.root, this.debugDraw.object);
 
     this.loop = new GameLoop(
       {
         fixedUpdate: (dt) => this.systems.fixedUpdate(dt),
         update: (dt, alpha) => this.systems.update(dt, alpha),
-        render: () => this.renderer.render(this.scene, this.rig.activeCamera),
+        render: () => this.render(),
       },
       options.loop,
     );
@@ -108,6 +115,12 @@ export class Engine {
     this.renderer.setAnimationLoop(null);
   }
 
+  private render(): void {
+    this.debugDraw.update(this.loop.frameDelta);
+    this.renderer.info.reset();
+    this.renderer.render(this.scene, this.rig.activeCamera);
+  }
+
   setMaxPixelRatio(value: number): void {
     this.maxPixelRatio = value;
     this.resize();
@@ -131,6 +144,7 @@ export class Engine {
     this.systems.dispose();
     this.world.clear();
     this.assets.dispose();
+    this.debugDraw.dispose();
     this.resizeObserver.disconnect();
     this.dprQuery?.removeEventListener('change', this.onPixelRatioChange);
     document.removeEventListener('visibilitychange', this.onVisibilityChange);

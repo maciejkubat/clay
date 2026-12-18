@@ -14,11 +14,6 @@ export interface AppConfig {
 
 const env = import.meta.env;
 
-function parseBool(value: string | undefined, fallback: boolean): boolean {
-  if (value === undefined || value === '') return fallback;
-  return value === 'true' || value === '1';
-}
-
 function parseNumber(value: string | undefined, fallback: number): number {
   const n = Number(value);
   return value !== undefined && value !== '' && Number.isFinite(n) ? n : fallback;
@@ -29,7 +24,7 @@ export const config: AppConfig = Object.freeze({
   mode: env.MODE,
   isDev: env.DEV,
   isProd: env.PROD,
-  debug: parseBool(env.VITE_DEBUG, env.DEV),
+  debug: __DEBUG__,
   maxPixelRatio: parseNumber(env.VITE_MAX_PIXEL_RATIO, 2),
   assetBaseUrl: env.VITE_ASSET_BASE_URL || `${env.BASE_URL}assets/`,
 });

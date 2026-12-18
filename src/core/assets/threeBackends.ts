@@ -6,7 +6,7 @@ import {
   TextureLoader,
   type WebGLRenderer,
 } from 'three';
-import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+import { DRACO_GLTF_CONFIG, DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { EXRLoader } from 'three/addons/loaders/EXRLoader.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
@@ -15,8 +15,6 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import type { AssetBackends } from './types';
 
 export interface ThreeBackendOptions {
-  /** URL of the folder holding `basis/` and `draco/` decoders (copied there at build time). */
-  decoderPath: string;
   /** Shared manager, so a loading screen can track progress across all loaders. */
   manager?: LoadingManager;
 }
@@ -30,20 +28,22 @@ function extensionOf(url: string): string {
   return path.slice(path.lastIndexOf('.') + 1).toLowerCase();
 }
 
-/** Asset backends built on the three.js loaders (GLTF + Draco + Meshopt + KTX2, HDR, EXR). */
+/**
+ * Asset backends built on the three.js loaders (GLTF + Draco + Meshopt + KTX2, HDR, EXR).
+ *
+ * The Draco decoder and Basis transcoder are referenced by the loaders with
+ * `new URL(..., import.meta.url)` (as of the pinned r187), so Vite emits them as hashed assets and
+ * no decoder path needs to be configured.
+ */
 export function createThreeBackends(
   renderer: WebGLRenderer,
-  options: ThreeBackendOptions,
+  options: ThreeBackendOptions = {},
 ): ThreeBackends {
   const manager = options.manager ?? new LoadingManager();
-  const decoderPath = options.decoderPath.endsWith('/')
-    ? options.decoderPath
-    : `${options.decoderPath}/`;
 
-  const draco = new DRACOLoader(manager).setDecoderPath(`${decoderPath}draco/`);
-  const ktx2 = new KTX2Loader(manager)
-    .setTranscoderPath(`${decoderPath}basis/`)
-    .detectSupport(renderer);
+  // The glTF-only Draco build is smaller than the default full decoder
+  const draco = new DRACOLoader(manager).setDecoderPath(DRACO_GLTF_CONFIG);
+  const ktx2 = new KTX2Loader(manager).detectSupport(renderer);
   const gltf = new GLTFLoader(manager)
     .setDRACOLoader(draco)
     .setKTX2Loader(ktx2)

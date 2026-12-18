@@ -31,6 +31,7 @@
     "*.{json,md,css,html,yml,yaml}": "prettier --write"
   },
   "dependencies": {
+    "lil-gui": "0.21.0",
     "three": "0.187.0"
   },
   "devDependencies": {
@@ -55,7 +56,6 @@
     "typescript": "6.0.3",
     "typescript-eslint": "8.76.0",
     "vite": "8.4.4",
-    "vite-plugin-static-copy": "4.1.1",
     "vitest": "5.1.2"
   }
 }

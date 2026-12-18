@@ -56,7 +56,7 @@ Template row (copy, fill in, keep the column order):
 
 ### Code libraries bundled with assets (decoders, transcoders)
 
-| Asset path                 | Source                      | URL                                  | License    | Author       | Attribution | Date added | Added by | Notes                                                     |
-| -------------------------- | --------------------------- | ------------------------------------ | ---------- | ------------ | ----------- | ---------- | -------- | --------------------------------------------------------- |
-| `decoders/basis/*` (build) | three.js (Basis transcoder) | <https://github.com/mrdoob/three.js> | Apache-2.0 | Binomial LLC | —           | 2026-12-18 | Claude   | Copied from `three/examples/jsm/libs/basis` at build time |
-| `decoders/draco/*` (build) | three.js (Draco decoder)    | <https://github.com/mrdoob/three.js> | Apache-2.0 | Google       | —           | 2026-12-18 | Claude   | Copied from `three/examples/jsm/libs/draco` at build time |
+| Asset path                          | Source                      | URL                                  | License    | Author       | Attribution | Date added | Added by | Notes                                                |
+| ----------------------------------- | --------------------------- | ------------------------------------ | ---------- | ------------ | ----------- | ---------- | -------- | ---------------------------------------------------- |
+| `assets/basis_transcoder-*` (build) | three.js (Basis transcoder) | <https://github.com/mrdoob/three.js> | Apache-2.0 | Binomial LLC | —           | 2026-12-18 | Claude   | Bundled by Vite from `three/examples/jsm/libs/basis` |
+| `assets/draco_*` (build)            | three.js (Draco decoder)    | <https://github.com/mrdoob/three.js> | Apache-2.0 | Google       | —           | 2026-12-18 | Claude   | Bundled by Vite from `three/examples/jsm/libs/draco` |
