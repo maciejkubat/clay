@@ -46,8 +46,9 @@ Template row (copy, fill in, keep the column order):
 
 ### HDRIs and skies
 
-| Asset path | Source | URL | License | Author | Attribution | Date added | Added by | Notes |
-| ---------- | ------ | --- | ------- | ------ | ----------- | ---------- | -------- | ----- |
+| Asset path                           | Source                                           | URL                                                            | License | Author                 | Attribution | Date added | Added by | Notes                                                           |
+| ------------------------------------ | ------------------------------------------------ | -------------------------------------------------------------- | ------- | ---------------------- | ----------- | ---------- | -------- | --------------------------------------------------------------- |
+| `sky/sky_kloofendal_partly_cloudy/*` | Poly Haven: kloofendal_48d_partly_cloudy_puresky | <https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky> | CC0     | Greg Zaal, Jarod Guest | —           | 2026-12-18 | Claude   | 2K HDR, unclipped (21 EV). Used for sky lighting and background |
 
 ### Audio
 

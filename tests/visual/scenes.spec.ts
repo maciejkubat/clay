@@ -75,3 +75,49 @@ test('unknown scenes fail with a clear message', async ({ page }) => {
   await page.goto('/?scene=does-not-exist');
   await expect(page.locator('body')).toHaveAttribute('data-test-error', /Unknown test scene/);
 });
+
+test('calibration scene matches baseline and meters the gray card to middle gray', async ({
+  page,
+}) => {
+  await openScene(page, 'calibration', 1);
+  await page.evaluate(() => window.__clayTest!.step(2));
+  await expect(page.locator('canvas')).toHaveScreenshot('calibration.png', { timeout: 30_000 });
+
+  // Read the flat 18% gray card's pixel straight after rendering (T-2.1.6): with exposure
+  // metered for middle gray, it should come out near sRGB 118 (linear 0.18), lit by sun + sky
+  const pixel = await page.evaluate(() => {
+    type Vec = {
+      x: number;
+      y: number;
+      z: number;
+      set(...v: number[]): Vec;
+      project(c: unknown): Vec;
+    };
+    const engine = (window as unknown as { clay: { engine: CalibrationEngine } }).clay.engine;
+    const camera = engine.rig.activeCamera;
+    const card = new (camera.position.constructor as new () => Vec)()
+      .set(-1.3, 0.92, -4)
+      .project(camera);
+    const canvas = engine.renderer.domElement;
+    const x = Math.round(((card.x + 1) / 2) * canvas.width);
+    const y = Math.round(((card.y + 1) / 2) * canvas.height); // GL origin is bottom-left
+    window.__clayTest!.renderFrame();
+    const gl = engine.renderer.getContext();
+    const out = new Uint8Array(4);
+    gl.readPixels(x, y, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, out);
+    return Array.from(out.slice(0, 3));
+  });
+  test.info().annotations.push({ type: 'gray card sRGB', description: pixel.join(', ') });
+  console.log(`[calibration] gray card sRGB ${pixel.join(', ')}`);
+  const [r, g, b] = pixel as [number, number, number];
+  const gray = (r + g + b) / 3;
+  expect(gray, `gray card pixel ${pixel.join(',')}`).toBeGreaterThan(100);
+  expect(gray, `gray card pixel ${pixel.join(',')}`).toBeLessThan(140);
+  expect(Math.max(r, g, b) - Math.min(r, g, b), 'gray card should stay neutral').toBeLessThan(20);
+});
+
+/** Just enough typing to read a pixel through the engine from the page. */
+interface CalibrationEngine {
+  rig: { activeCamera: { position: object } };
+  renderer: { domElement: HTMLCanvasElement; getContext(): WebGL2RenderingContext };
+}

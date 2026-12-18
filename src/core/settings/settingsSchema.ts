@@ -16,6 +16,10 @@ export const SETTINGS_SCHEMA = {
     dynamicResolution: boolean(true),
     postProcessing: boolean(true),
     fov: number(70, { min: 50, max: 100, step: 1 }),
+    /** Cascaded sun shadows (US-2.1); presets in rendering/lighting/CascadedSun.ts. */
+    shadows: oneOf(['off', 'low', 'medium', 'high'], 'high'),
+    /** Brightness on top of the automatic exposure, in stops (EV). */
+    exposureCompensation: number(0, { min: -3, max: 3, step: 0.1 }),
   },
   audio: {
     // US-7.4 mix buses, 0..1
