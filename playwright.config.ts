@@ -16,6 +16,9 @@ const chrome = process.env.PW_CHANNEL ?? 'chrome';
 const e2e = { baseURL: `http://localhost:${E2E_PORT}` };
 const prod = { baseURL: `http://localhost:${PROD_PORT}` };
 const smoke = /smoke\/.*\.spec\.ts$/;
+// Smoke tests boot the real scene (terrain + HDR sky) twice in the reload test. On CI's
+// software WebGL a single boot can take ~20 s, so 30 s total was too tight and timed out mid-click.
+const SMOKE_TIMEOUT = 60_000;
 
 /**
  * Browser tests (Playwright):
@@ -76,16 +79,19 @@ export default defineConfig({
     {
       name: 'smoke-chrome',
       testMatch: smoke,
+      timeout: SMOKE_TIMEOUT,
       use: { ...prod, ...chromium(chrome, SOFTWARE_GL_FALLBACK) },
     },
     {
       name: 'smoke-edge',
       testMatch: smoke,
+      timeout: SMOKE_TIMEOUT,
       use: { ...prod, ...chromium('msedge', SOFTWARE_GL_FALLBACK) },
     },
     {
       name: 'smoke-firefox',
       testMatch: smoke,
+      timeout: SMOKE_TIMEOUT,
       use: {
         ...prod,
         browserName: 'firefox',
@@ -98,13 +104,24 @@ export default defineConfig({
         },
       },
     },
-    { name: 'smoke-webkit', testMatch: smoke, use: { ...prod, browserName: 'webkit' } },
+    {
+      name: 'smoke-webkit',
+      testMatch: smoke,
+      timeout: SMOKE_TIMEOUT,
+      use: { ...prod, browserName: 'webkit' },
+    },
     {
       name: 'smoke-android',
       testMatch: smoke,
+      timeout: SMOKE_TIMEOUT,
       use: { ...devices['Pixel 7'], ...prod, ...chromium(chrome, SOFTWARE_GL_FALLBACK) },
     },
-    { name: 'smoke-ios', testMatch: smoke, use: { ...devices['iPhone 15'], ...prod } },
+    {
+      name: 'smoke-ios',
+      testMatch: smoke,
+      timeout: SMOKE_TIMEOUT,
+      use: { ...devices['iPhone 15'], ...prod },
+    },
   ],
   webServer: [
     {
