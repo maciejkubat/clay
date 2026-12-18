@@ -1,4 +1,11 @@
-import { type LoadingManager, Scene, WebGLRenderer } from 'three';
+import {
+  type LoadingManager,
+  NeutralToneMapping,
+  PCFShadowMap,
+  Scene,
+  SRGBColorSpace,
+  WebGLRenderer,
+} from 'three';
 import { CameraRig, type CameraRigOptions } from '@rendering/CameraRig';
 import { DebugDraw } from '@rendering/DebugDraw';
 import { AssetLoader } from './assets/AssetLoader';
@@ -74,7 +81,6 @@ export class Engine {
       console.warn('[settings]', this.settings.loadIssues);
     }
 
-    // Renderer settings for color/tone mapping/shadows are configured in US-2.1 (T-2.1.1).
     // WebGPU with WebGL2 fallback comes in US-10.5 (T-10.5.5).
     this.renderer = new WebGLRenderer({
       antialias: true,
@@ -84,6 +90,16 @@ export class Engine {
     this.renderer.domElement.tabIndex = 0; // focusable, for keyboard input and pointer lock
     // Reset per frame (not per render call) so multi-pass frames report their full cost
     this.renderer.info.autoReset = false;
+    // Color pipeline (T-2.1.1): linear HDR lighting in physical units (three.js default since
+    // r155), Khronos PBR Neutral tone mapping, sRGB output. Neutral keeps base colors' hue and
+    // saturation (AgX washed out grass and sky, ACES shifted greens; compared side by side) and
+    // still rolls off sun and cloud highlights. Exposure comes from the LightingSystem.
+    this.renderer.outputColorSpace = SRGBColorSpace;
+    this.renderer.toneMapping = NeutralToneMapping;
+    this.renderer.toneMappingExposure = 1;
+    // Soft shadows: PCF with a per-light blur radius (PCFSoftShadowMap was removed in r186)
+    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.type = PCFShadowMap;
     this.container.appendChild(this.renderer.domElement);
 
     const backends = createThreeBackends(this.renderer);

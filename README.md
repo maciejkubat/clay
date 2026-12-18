@@ -53,6 +53,7 @@ src/
   core/settings/    Player settings: schema, store, migrations
   core/storage/     localStorage wrapper, IndexedDB (scores, stats, replays)
   environment/terrain/  Heightmap terrain: CDLOD, splat shading, height queries
+  rendering/lighting/   HDR sky lighting, cascaded sun shadows, exposure metering
   debug/            Dev-only tools: lil-gui panel, stats overlay, free-fly camera
   rendering/        Renderer setup, post-processing, materials, shaders
   environment/      Terrain, vegetation, sky, weather, venues
@@ -107,6 +108,19 @@ The countryside venue's terrain (`src/environment/terrain/`) is a 1 km² heightm
 - **Heights for gameplay:** `engine.systems.get<TerrainSystem>('terrain').getHeightAt(x, z)`. It matches the rendered surface at the finest LOD.
 - **Tuning:** the debug panel's **Terrain** folder has view modes (shaded, LOD, layer weights, normals), wireframe, freeze LOD, LOD distances, slope and height blend thresholds, tiling sizes, macro variation and layer tints.
 - **Layer textures:** CC0 from Poly Haven (see `docs/assets-licenses.md`), packed into GPU texture arrays at runtime.
+
+## Lighting
+
+Physically based lighting (`src/rendering/lighting/`, US-2.1) comes from an HDR sky (`LightingSystem.loadSky()`):
+
+- **Sky analysis:** the sun's direction, color and irradiance are measured from the HDRI, and the sun disk is removed from the copy used for image-based lighting.
+- **Sun:** a cascaded-shadow `DirectionalLight` (`CascadedSun`) at the measured strength, so sun and sky are balanced exactly as in the photo.
+- **Exposure:** metered so an 18% gray card on the ground renders as middle gray. **Khronos PBR Neutral** tone mapping, sRGB output.
+- **Settings:** `graphics.shadows` (off, low, medium, high) and `graphics.exposureCompensation` (EV).
+- **Debug:** the **Lighting** folder has tone mapping, sun scale and position override, environment and sky intensity, and shadow biases (in metres and texels).
+- **Calibration:** `/?scene=calibration` shows gray cards, chrome and diffuse spheres and a ColorChecker under the real lighting. A visual test checks that the gray card meters to middle gray.
+
+New lit materials (`MeshStandardMaterial`, Lambert, Phong) are patched for the shadow cascades automatically.
 
 ## Settings and saved data
 

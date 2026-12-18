@@ -1,5 +1,6 @@
-import { Color, DirectionalLight, Fog, HemisphereLight } from 'three';
+import { Color, Fog } from 'three';
 import type { Engine } from '@core/Engine';
+import { DEFAULT_SKY, LightingSystem } from '@rendering/lighting/LightingSystem';
 import { TerrainSystem } from './terrain/TerrainSystem';
 
 export const COUNTRYSIDE_TERRAIN = 'terrain/countryside/terrain_countryside.json';
@@ -7,28 +8,31 @@ export const COUNTRYSIDE_TERRAIN = 'terrain/countryside/terrain_countryside.json
 /** Where the player stands: the middle of the shooting ground, looking north. */
 export const DEFAULT_STAND = { x: 0, z: 40, yaw: 0, pitch: -0.04 };
 
+/** Adds the lighting system if needed and loads the default HDR sky (US-2.1). */
+export async function setupLighting(engine: Engine): Promise<LightingSystem> {
+  const lighting =
+    engine.systems.get<LightingSystem>('lighting') ??
+    (await engine.systems.add(new LightingSystem()));
+  await lighting.loadSky(DEFAULT_SKY);
+  return lighting;
+}
+
 /**
- * Loads the countryside terrain as the backdrop behind the menu, until venue loading
- * (US-1.5) and the menu flythrough (T-8.1.4) exist.
+ * Loads the countryside venue (terrain + sky lighting) as the backdrop behind the menu, until
+ * venue loading (US-1.5) and the menu flythrough (T-8.1.4) exist.
  *
- * The lights and fog here are TEMPORARY placeholders so the terrain is visible: the real
- * sun, sky and image-based lighting come with US-2.1, and aerial perspective with US-1.4.
+ * The fog is a stand-in for aerial perspective (US-1.4); its color is the sky's measured
+ * horizon radiance, so distant terrain blends into the real sky.
  */
 export async function loadPreviewVenue(engine: Engine): Promise<TerrainSystem> {
-  const sky = new Color(0x9fb8d0);
-  engine.scene.background = sky;
-  engine.scene.fog = new Fog(sky, 250, 1400);
-
-  const hemisphere = new HemisphereLight(0xc8dcff, 0x4a4030, 1.1);
-  hemisphere.name = 'TemporaryHemisphereLight';
-  const sun = new DirectionalLight(0xfff1dc, 2.6);
-  sun.name = 'TemporarySun';
-  sun.position.set(-300, 400, 200); // afternoon sun from the south-west
-  engine.scene.add(hemisphere, sun);
+  engine.scene.fog = new Fog(new Color(0x9fb8d0), 300, 1600);
 
   const terrainSystem =
     engine.systems.get<TerrainSystem>('terrain') ?? (await engine.systems.add(new TerrainSystem()));
-  const terrain = await terrainSystem.load(COUNTRYSIDE_TERRAIN);
+  const [terrain] = await Promise.all([
+    terrainSystem.load(COUNTRYSIDE_TERRAIN),
+    setupLighting(engine),
+  ]);
 
   engine.rig.setPosition(
     DEFAULT_STAND.x,
