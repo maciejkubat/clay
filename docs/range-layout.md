@@ -1,0 +1,63 @@
+# Range layout spec (T-1.2.1)
+
+Reference dimensions for the trap and skeet fields in the countryside venue. The runtime
+layout is [`assets-src/venues/countryside/layout.json`](../assets-src/venues/countryside/layout.json);
+all distances are metres and coordinates follow three.js (X right, Z south; the player looks
+down −Z) with ground height from `TerrainSystem.getHeightAt(x, z)`.
+
+Sources: ISSF/NSSA skeet field dimensions (semicircle radius 21 yd = 19.2 m, high house
+3.05 m / low house 1.07 m window heights) and ATA/DTL trap field practice (16 yd = 14.6 m,
+2016; ISSF Olympic trap uses a 15 m shooting line to bunker distance). The game uses the
+rounded 15 m ISSF figure for the trap house and 3 m station spacing.
+
+## Trap field
+
+| Feature                           | Dimension / placement                                                    |
+| --------------------------------- | ------------------------------------------------------------------------ |
+| Shooting line to trap-house front | 15 m (stations at `z = 40`, bunker front at `z ≈ 28.4`, centre `z = 25`) |
+| Shooting stations                 | 5 stations, 1 × 1 m, centred at `x = -6, -3, 0, 3, 6`, `z = 40`          |
+| Trap house (bunker)               | 14 m wide × 3.2 m deep × ~1.2 m high, recessed slot facing the stations  |
+| Trap house opening                | 13.2 m wide × 0.26 m high at `z ≈ 0.73 m` above ground                   |
+| Station markers                   | 0.95 m post + 0.34 m white plate, `1.05 m` left of each station centre   |
+| Bench / shell bin / signage       | Behind the firing line, at `z ≈ 43–47`                                   |
+
+## Skeet field
+
+| Feature                   | Dimension / placement                                                               |
+| ------------------------- | ----------------------------------------------------------------------------------- |
+| Field centre              | `(x, z) = (55, -20)`                                                                |
+| High/low houses           | `38.4 m` apart (diameter = 2 × 19.2 m): high at `(35.8, -20)`, low at `(74.2, -20)` |
+| High-house target window  | `3.05 m` above ground, `1.15 × 0.52 m` doorway                                      |
+| Low-house target window   | `1.07 m` above ground, `1.25 × 0.42 m` doorway                                      |
+| Station semicircle radius | `19.2 m` (21 yd)                                                                    |
+| Stations 1–7              | Along the south semicircle at 160°, 140°, 120°, 90°, 60°, 40°, 20°                  |
+| Station 8                 | Midpoint between the houses, `(55, -20)`                                            |
+| Station pads              | Wooden 1.2 × 1.2 m platforms with cage rails and front gun rest at `1.05 m`         |
+| Station markers           | Numbered 1–8 plates beside each station                                             |
+
+## Layout JSON format
+
+`assets-src/venues/countryside/layout.json` is validated by `schemas/venue-layout.schema.json`
+and parsed by `parseLayout()` in `src/environment/layout/VenueLayout.ts`. Every item has an
+`asset` GLB path, a ground `position: [x, z]`, optional `rotationY` in degrees, uniform or
+3-axis `scale`, `yOffset`, and gameplay `props` copied to `object.userData`. GLB assets with
+`_LOD0/_LOD1/_LOD2` meshes become `THREE.LOD` objects (switching at 0/30/80 m).
+
+## Model assets (US-1.2)
+
+| Asset                                                                         | Category | LODs | Notes                                                           |
+| ----------------------------------------------------------------------------- | -------- | ---- | --------------------------------------------------------------- |
+| `struct_trap_house`                                                           | struct   | 0–2  | Concrete bunker, rusted slot/hatches, safety stripe             |
+| `struct_skeet_high`                                                           | struct   | 0–2  | Timber high house, 3.05 m window, rusted roof                   |
+| `struct_skeet_low`                                                            | struct   | 0–2  | Low house, 1.07 m window, rusted roof                           |
+| `struct_shooting_station`                                                     | struct   | 0–2  | 1.2 m wooden stand, cage rails, gun-rest bracket                |
+| `prop_station_marker_1..8`                                                    | prop     | 0–1  | Numbered marker posts                                           |
+| `prop_fence`, `prop_bench`, `prop_shell_bin`, `prop_signage`, `prop_clay_box` | prop     | 0–1  | Weathered range props                                           |
+| `fx_clay_debris`                                                              | fx       | —    | Orange/black shard cluster + flat debris patches for scattering |
+
+All models and procedural PBR textures are generated by
+[`tools/blender/scripts/build_range_assets.py`](../tools/blender/scripts/build_range_assets.py)
+in Blender and exported with the project GLB settings. PBR maps follow the asset guidelines
+(BaseColor sRGB, OpenGL Normal, ORM R=AO/G=Roughness/B=Metallic, 512 px source, 256 px for
+small props through `_pipeline.json`). The optimization pipeline compresses geometry with
+Meshopt and textures with KTX2 when KTX-Software is installed (WebP fallback otherwise).

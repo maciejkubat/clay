@@ -10,7 +10,8 @@ export const terrainScene: TestScene = {
   name: 'terrain',
   description: 'Countryside terrain, LOD and layer blending',
   async setup(engine) {
-    const terrainSystem = await loadPreviewVenue(engine);
+    // Terrain-only baseline: range layout is covered by the e2e layout test (US-1.2)
+    const terrainSystem = await loadPreviewVenue(engine, { layout: false });
     const terrain = terrainSystem.terrain!;
     const x = -40;
     const z = 230;

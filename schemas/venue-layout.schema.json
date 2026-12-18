@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/maciejkubat/clay/schemas/venue-layout.schema.json",
+  "title": "Clay Shooting 3D venue layout",
+  "description": "Static range structures and props placed on the venue terrain (US-1.2). Validated by parseLayout() in src/environment/layout/VenueLayout.ts.",
+  "type": "object",
+  "required": ["id", "version", "items"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "id": { "type": "string", "minLength": 1 },
+    "version": { "type": "integer" },
+    "items": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/item" }
+    }
+  },
+  "$defs": {
+    "item": {
+      "type": "object",
+      "required": ["asset", "position"],
+      "additionalProperties": false,
+      "properties": {
+        "asset": {
+          "type": "string",
+          "minLength": 1,
+          "description": "GLB path relative to the asset root"
+        },
+        "position": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": { "type": "number" },
+          "description": "Ground x, z in metres; y comes from the terrain height query"
+        },
+        "rotationY": { "type": "number", "description": "Degrees around the up axis" },
+        "scale": {
+          "description": "Uniform number or [x, y, z]",
+          "oneOf": [
+            { "type": "number", "exclusiveMinimum": 0 },
+            {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": { "type": "number", "exclusiveMinimum": 0 }
+            }
+          ]
+        },
+        "yOffset": {
+          "type": "number",
+          "description": "Metres above the terrain height (default 0)"
+        },
+        "props": {
+          "type": "object",
+          "description": "Gameplay data copied to object.userData",
+          "additionalProperties": { "type": ["string", "number", "boolean"] }
+        }
+      }
+    }
+  }
+}

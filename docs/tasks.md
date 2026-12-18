@@ -159,18 +159,28 @@ _This epic comes first because every other epic depends on it._
 - **Tests:** 19 unit tests (PNG decoder against sharp-encoded files and the shipped heightmap, height and normal queries, CDLOD, definition parser). Visual baselines `terrain` and `terrain-lod`. The production build loads and renders the terrain in all 6 smoke-test browser setups (30/30). **CI:** the new composite action `.github/actions/lfs-public-assets` downloads only `public/assets/**` LFS files, cached by content, in the checks, build and browser jobs.
 - **Follow-ups:** KTX2 texture arrays once KTX-Software is installed (GPU memory; currently about 64 MB with mips), triplanar mapping for steep rock, and a terrain perf benchmark.
 
-### US-1.2: Shooting stands & range structures `[M1]`
+### US-1.2: Shooting stands & range structures `[M1]` ✅ Done (2026-12-18)
 
-- [ ] **T-1.2.1** Write the range layout spec: ISSF/NSSA dimensions for trap and skeet fields (UX/Dev). _3h_
-- [ ] **T-1.2.2** Model the trap house (bunker) with LOD0–LOD2 (Art). _10h_
-- [ ] **T-1.2.3** Model the skeet high house and low house (Art). _12h_
-- [ ] **T-1.2.4** Model the shooting stations: wooden stand, gun rest, station number markers, cage (Art). _8h_
-- [ ] **T-1.2.5** Model props: fencing, benches, shell bins, signage, clay boxes (Art). _10h_
-- [ ] **T-1.2.6** Texture all models with wear: weathered wood, rust, moss, dirt (Substance or a similar tool) (Art). _12h_
-- [ ] **T-1.2.7** Add broken-clay debris decals and scatter meshes around the field (Art). _4h_
-- [ ] **T-1.2.8** Write a layout loader that places structures from a JSON venue file (Dev). _4h_
-- [ ] **T-1.2.9** Run all assets through the optimization pipeline and validate real-world scale (Art/Dev). _2h_
+- [x] **T-1.2.1** Write the range layout spec: ISSF/NSSA dimensions for trap and skeet fields (UX/Dev). _3h_
+  - [`docs/range-layout.md`](./range-layout.md): trap line 15 m from the bunker, five 1 m stations at 3 m spacing; skeet houses 38.4 m apart (21 yd semicircle radius 19.2 m), high-house window 3.05 m and low-house window 1.07 m, seven arc stations plus station 8 midpoint. Coordinates match `layout.json`.
+- [x] **T-1.2.2** Model the trap house (bunker) with LOD0–LOD2 (Art). _10h_
+  - `assets-src/struct/struct_trap_house/` — 14 × 3.2 m concrete bunker with overhanging mossy roof, dark 13.2 m firing slot, rusted metal hatch/lips, safety stripe; LOD0–LOD2 (768 tris total before LOD selection).
+- [x] **T-1.2.3** Model the skeet high house and low house (Art). _12h_
+  - `struct_skeet_high` (3.05 m window) and `struct_skeet_low` (1.07 m window), timber walls with painted trim and rusted gable roofs, LOD0–LOD2.
+- [x] **T-1.2.4** Model the shooting stations: wooden stand, gun rest, station number markers, cage (Art). _8h_
+  - `struct_shooting_station` (1.2 m plank deck, cage posts/rails, front gun-rest bracket; LOD0–LOD2) and `prop_station_marker_1..8` (numbered plate markers; LOD0–LOD1).
+- [x] **T-1.2.5** Model props: fencing, benches, shell bins, signage, clay boxes (Art). _10h_
+  - `prop_fence`, `prop_bench`, `prop_shell_bin`, `prop_signage`, `prop_clay_box`, each with LOD0–LOD1.
+- [x] **T-1.2.6** Texture all models with wear: weathered wood, rust, moss, dirt (Substance or a similar tool) (Art). _12h_
+  - Six procedural PBR sets generated in Blender (`M_weathered_wood`, `M_rusted_metal`, `M_concrete_mossy`, `M_clay_orange`, `M_clay_black`, `M_painted_white`) with BaseColor/Normal/ORM and glTF occlusion hookup; solid materials for dark interiors/number paint.
+- [x] **T-1.2.7** Add broken-clay debris decals and scatter meshes around the field (Art). _4h_
+  - `fx_clay_debris`: orange/black flat debris patches plus 3D shards; 27 scatter clusters laid out across the trap and skeet grounds with seeded rotations/scales.
+- [x] **T-1.2.8** Write a layout loader that places structures from a JSON venue file (Dev). _4h_
+  - `schemas/venue-layout.schema.json`, `src/environment/layout/VenueLayout.ts` (`parseLayout`, `buildLodInstance` → `THREE.LOD` at 0/30/80 m, `VenueLayoutSystem`) and `venues/countryside/layout.json` (81 items); wired into `loadPreviewVenue()`. Unit tests plus e2e runtime check.
+- [x] **T-1.2.9** Run all assets through the optimization pipeline and validate real-world scale (Art/Dev). _2h_
+  - `npm run assets:optimize`: 18 range GLBs, ~46.3 MB source → 14.9 MB optimized (Meshopt + WebP fallback because `ktx` is not installed; release builds need KTX2). `_pipeline.json` now caps prop/fx textures at 256 px and applies folder config to GLBs. Dimensions follow the layout spec (1 unit = 1 m, pivot bottom-centre, front −Y in Blender).
 - **Dep:** T-12.3.3, T-1.1.8.
+- **Assets builder:** `tools/blender/scripts/build_range_assets.py` (reproducible in Blender 5.3, exports GLBs + procedural texture sources).
 
 ### US-1.3: Dense vegetation `[M1]`
 

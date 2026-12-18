@@ -1,0 +1,994 @@
+{
+  "$schema": "../../../schemas/venue-layout.schema.json",
+  "id": "countryside",
+  "version": 1,
+  "items": [
+    {
+      "asset": "struct/struct_trap_house/struct_trap_house.glb",
+      "position": [
+        0,
+        25
+      ],
+      "rotationY": 0,
+      "props": {
+        "discipline": "trap",
+        "kind": "trap_house"
+      }
+    },
+    {
+      "asset": "struct/struct_shooting_station/struct_shooting_station.glb",
+      "position": [
+        -6,
+        40
+      ],
+      "rotationY": 180,
+      "props": {
+        "discipline": "trap",
+        "stationNumber": 1
+      }
+    },
+    {
+      "asset": "prop/prop_station_marker_1/prop_station_marker_1.glb",
+      "position": [
+        -7.05,
+        39.25
+      ],
+      "rotationY": 0,
+      "props": {
+        "discipline": "trap",
+        "stationNumber": 1,
+        "kind": "marker"
+      }
+    },
+    {
+      "asset": "struct/struct_shooting_station/struct_shooting_station.glb",
+      "position": [
+        -3,
+        40
+      ],
+      "rotationY": 180,
+      "props": {
+        "discipline": "trap",
+        "stationNumber": 2
+      }
+    },
+    {
+      "asset": "prop/prop_station_marker_2/prop_station_marker_2.glb",
+      "position": [
+        -4.05,
+        39.25
+      ],
+      "rotationY": 0,
+      "props": {
+        "discipline": "trap",
+        "stationNumber": 2,
+        "kind": "marker"
+      }
+    },
+    {
+      "asset": "struct/struct_shooting_station/struct_shooting_station.glb",
+      "position": [
+        0,
+        40
+      ],
+      "rotationY": 180,
+      "props": {
+        "discipline": "trap",
+        "stationNumber": 3
+      }
+    },
+    {
+      "asset": "prop/prop_station_marker_3/prop_station_marker_3.glb",
+      "position": [
+        -1.05,
+        39.25
+      ],
+      "rotationY": 0,
+      "props": {
+        "discipline": "trap",
+        "stationNumber": 3,
+        "kind": "marker"
+      }
+    },
+    {
+      "asset": "struct/struct_shooting_station/struct_shooting_station.glb",
+      "position": [
+        3,
+        40
+      ],
+      "rotationY": 180,
+      "props": {
+        "discipline": "trap",
+        "stationNumber": 4
+      }
+    },
+    {
+      "asset": "prop/prop_station_marker_4/prop_station_marker_4.glb",
+      "position": [
+        1.95,
+        39.25
+      ],
+      "rotationY": 0,
+      "props": {
+        "discipline": "trap",
+        "stationNumber": 4,
+        "kind": "marker"
+      }
+    },
+    {
+      "asset": "struct/struct_shooting_station/struct_shooting_station.glb",
+      "position": [
+        6,
+        40
+      ],
+      "rotationY": 180,
+      "props": {
+        "discipline": "trap",
+        "stationNumber": 5
+      }
+    },
+    {
+      "asset": "prop/prop_station_marker_5/prop_station_marker_5.glb",
+      "position": [
+        4.95,
+        39.25
+      ],
+      "rotationY": 0,
+      "props": {
+        "discipline": "trap",
+        "stationNumber": 5,
+        "kind": "marker"
+      }
+    },
+    {
+      "asset": "prop/prop_fence/prop_fence.glb",
+      "position": [
+        -9.6,
+        46.2
+      ],
+      "rotationY": 0,
+      "props": {
+        "kind": "fence"
+      }
+    },
+    {
+      "asset": "prop/prop_fence/prop_fence.glb",
+      "position": [
+        -7.2,
+        46.2
+      ],
+      "rotationY": 0,
+      "props": {
+        "kind": "fence"
+      }
+    },
+    {
+      "asset": "prop/prop_fence/prop_fence.glb",
+      "position": [
+        -4.8,
+        46.2
+      ],
+      "rotationY": 0,
+      "props": {
+        "kind": "fence"
+      }
+    },
+    {
+      "asset": "prop/prop_fence/prop_fence.glb",
+      "position": [
+        -2.4,
+        46.2
+      ],
+      "rotationY": 0,
+      "props": {
+        "kind": "fence"
+      }
+    },
+    {
+      "asset": "prop/prop_fence/prop_fence.glb",
+      "position": [
+        2.4,
+        46.2
+      ],
+      "rotationY": 0,
+      "props": {
+        "kind": "fence"
+      }
+    },
+    {
+      "asset": "prop/prop_fence/prop_fence.glb",
+      "position": [
+        4.8,
+        46.2
+      ],
+      "rotationY": 0,
+      "props": {
+        "kind": "fence"
+      }
+    },
+    {
+      "asset": "prop/prop_fence/prop_fence.glb",
+      "position": [
+        7.2,
+        46.2
+      ],
+      "rotationY": 0,
+      "props": {
+        "kind": "fence"
+      }
+    },
+    {
+      "asset": "prop/prop_fence/prop_fence.glb",
+      "position": [
+        9.6,
+        46.2
+      ],
+      "rotationY": 0,
+      "props": {
+        "kind": "fence"
+      }
+    },
+    {
+      "asset": "prop/prop_bench/prop_bench.glb",
+      "position": [
+        -9.4,
+        43.2
+      ],
+      "rotationY": 180,
+      "props": {
+        "kind": "bench"
+      }
+    },
+    {
+      "asset": "prop/prop_bench/prop_bench.glb",
+      "position": [
+        9.4,
+        43.2
+      ],
+      "rotationY": 180,
+      "props": {
+        "kind": "bench"
+      }
+    },
+    {
+      "asset": "prop/prop_shell_bin/prop_shell_bin.glb",
+      "position": [
+        -7.6,
+        40.9
+      ],
+      "rotationY": 0,
+      "props": {
+        "kind": "shell_bin"
+      }
+    },
+    {
+      "asset": "prop/prop_shell_bin/prop_shell_bin.glb",
+      "position": [
+        7.6,
+        40.9
+      ],
+      "rotationY": 0,
+      "props": {
+        "kind": "shell_bin"
+      }
+    },
+    {
+      "asset": "prop/prop_signage/prop_signage.glb",
+      "position": [
+        0,
+        47
+      ],
+      "rotationY": 0,
+      "props": {
+        "kind": "signage"
+      }
+    },
+    {
+      "asset": "prop/prop_clay_box/prop_clay_box.glb",
+      "position": [
+        -8.2,
+        28.3
+      ],
+      "rotationY": 20,
+      "props": {
+        "kind": "clay_box"
+      }
+    },
+    {
+      "asset": "prop/prop_clay_box/prop_clay_box.glb",
+      "position": [
+        8.5,
+        27.9
+      ],
+      "rotationY": -15,
+      "props": {
+        "kind": "clay_box"
+      }
+    },
+    {
+      "asset": "struct/struct_skeet_high/struct_skeet_high.glb",
+      "position": [
+        35.8,
+        -20
+      ],
+      "rotationY": 0,
+      "props": {
+        "discipline": "skeet",
+        "kind": "high_house"
+      }
+    },
+    {
+      "asset": "struct/struct_skeet_low/struct_skeet_low.glb",
+      "position": [
+        74.2,
+        -20
+      ],
+      "rotationY": 0,
+      "props": {
+        "discipline": "skeet",
+        "kind": "low_house"
+      }
+    },
+    {
+      "asset": "struct/struct_shooting_station/struct_shooting_station.glb",
+      "position": [
+        36.95790168091056,
+        -13.433213248147158
+      ],
+      "rotationY": 110,
+      "props": {
+        "discipline": "skeet",
+        "stationNumber": 1
+      }
+    },
+    {
+      "asset": "prop/prop_station_marker_1/prop_station_marker_1.glb",
+      "position": [
+        37.29992182423623,
+        -12.49352062736125
+      ],
+      "rotationY": 0,
+      "props": {
+        "discipline": "skeet",
+        "stationNumber": 1,
+        "kind": "marker"
+      }
+    },
+    {
+      "asset": "struct/struct_shooting_station/struct_shooting_station.glb",
+      "position": [
+        40.29194669211562,
+        -7.658477894018443
+      ],
+      "rotationY": 130,
+      "props": {
+        "discipline": "skeet",
+        "stationNumber": 2
+      }
+    },
+    {
+      "asset": "prop/prop_station_marker_2/prop_station_marker_2.glb",
+      "position": [
+        40.93473430180216,
+        -6.892433450899465
+      ],
+      "rotationY": 0,
+      "props": {
+        "discipline": "skeet",
+        "stationNumber": 2,
+        "kind": "marker"
+      }
+    },
+    {
+      "asset": "struct/struct_shooting_station/struct_shooting_station.glb",
+      "position": [
+        45.400000000000006,
+        -3.372312247338776
+      ],
+      "rotationY": 150.00000000000003,
+      "props": {
+        "discipline": "skeet",
+        "stationNumber": 3
+      }
+    },
+    {
+      "asset": "prop/prop_station_marker_3/prop_station_marker_3.glb",
+      "position": [
+        46.26602540378445,
+        -2.8723122473387765
+      ],
+      "rotationY": 0,
+      "props": {
+        "discipline": "skeet",
+        "stationNumber": 3,
+        "kind": "marker"
+      }
+    },
+    {
+      "asset": "struct/struct_shooting_station/struct_shooting_station.glb",
+      "position": [
+        55,
+        -0.8000000000000007
+      ],
+      "rotationY": 180,
+      "props": {
+        "discipline": "skeet",
+        "stationNumber": 4
+      }
+    },
+    {
+      "asset": "prop/prop_station_marker_4/prop_station_marker_4.glb",
+      "position": [
+        56,
+        -0.8000000000000007
+      ],
+      "rotationY": 0,
+      "props": {
+        "discipline": "skeet",
+        "stationNumber": 4,
+        "kind": "marker"
+      }
+    },
+    {
+      "asset": "struct/struct_shooting_station/struct_shooting_station.glb",
+      "position": [
+        64.6,
+        -3.3723122473387797
+      ],
+      "rotationY": -150.00000000000003,
+      "props": {
+        "discipline": "skeet",
+        "stationNumber": 5
+      }
+    },
+    {
+      "asset": "prop/prop_station_marker_5/prop_station_marker_5.glb",
+      "position": [
+        65.46602540378443,
+        -3.8723122473387797
+      ],
+      "rotationY": 0,
+      "props": {
+        "discipline": "skeet",
+        "stationNumber": 5,
+        "kind": "marker"
+      }
+    },
+    {
+      "asset": "struct/struct_shooting_station/struct_shooting_station.glb",
+      "position": [
+        69.70805330788437,
+        -7.658477894018446
+      ],
+      "rotationY": -130,
+      "props": {
+        "discipline": "skeet",
+        "stationNumber": 6
+      }
+    },
+    {
+      "asset": "prop/prop_station_marker_6/prop_station_marker_6.glb",
+      "position": [
+        70.3508409175709,
+        -8.424522337137425
+      ],
+      "rotationY": 0,
+      "props": {
+        "discipline": "skeet",
+        "stationNumber": 6,
+        "kind": "marker"
+      }
+    },
+    {
+      "asset": "struct/struct_shooting_station/struct_shooting_station.glb",
+      "position": [
+        73.04209831908943,
+        -13.433213248147162
+      ],
+      "rotationY": -110,
+      "props": {
+        "discipline": "skeet",
+        "stationNumber": 7
+      }
+    },
+    {
+      "asset": "prop/prop_station_marker_7/prop_station_marker_7.glb",
+      "position": [
+        73.3841184624151,
+        -14.37290586893307
+      ],
+      "rotationY": 0,
+      "props": {
+        "discipline": "skeet",
+        "stationNumber": 7,
+        "kind": "marker"
+      }
+    },
+    {
+      "asset": "struct/struct_shooting_station/struct_shooting_station.glb",
+      "position": [
+        55,
+        -20
+      ],
+      "rotationY": 0,
+      "props": {
+        "discipline": "skeet",
+        "stationNumber": 8
+      }
+    },
+    {
+      "asset": "prop/prop_station_marker_8/prop_station_marker_8.glb",
+      "position": [
+        56.05,
+        -19.6
+      ],
+      "rotationY": 0,
+      "props": {
+        "discipline": "skeet",
+        "stationNumber": 8,
+        "kind": "marker"
+      }
+    },
+    {
+      "asset": "prop/prop_fence/prop_fence.glb",
+      "position": [
+        48.6,
+        4.8
+      ],
+      "rotationY": 0,
+      "props": {
+        "kind": "fence"
+      }
+    },
+    {
+      "asset": "prop/prop_fence/prop_fence.glb",
+      "position": [
+        51,
+        4.8
+      ],
+      "rotationY": 0,
+      "props": {
+        "kind": "fence"
+      }
+    },
+    {
+      "asset": "prop/prop_fence/prop_fence.glb",
+      "position": [
+        59,
+        4.8
+      ],
+      "rotationY": 0,
+      "props": {
+        "kind": "fence"
+      }
+    },
+    {
+      "asset": "prop/prop_fence/prop_fence.glb",
+      "position": [
+        61.4,
+        4.8
+      ],
+      "rotationY": 0,
+      "props": {
+        "kind": "fence"
+      }
+    },
+    {
+      "asset": "prop/prop_bench/prop_bench.glb",
+      "position": [
+        49.5,
+        2.8
+      ],
+      "rotationY": 180,
+      "props": {
+        "kind": "bench"
+      }
+    },
+    {
+      "asset": "prop/prop_bench/prop_bench.glb",
+      "position": [
+        60.5,
+        2.8
+      ],
+      "rotationY": 180,
+      "props": {
+        "kind": "bench"
+      }
+    },
+    {
+      "asset": "prop/prop_shell_bin/prop_shell_bin.glb",
+      "position": [
+        50.5,
+        1.2
+      ],
+      "rotationY": 0,
+      "props": {
+        "kind": "shell_bin"
+      }
+    },
+    {
+      "asset": "prop/prop_shell_bin/prop_shell_bin.glb",
+      "position": [
+        59.5,
+        1.2
+      ],
+      "rotationY": 0,
+      "props": {
+        "kind": "shell_bin"
+      }
+    },
+    {
+      "asset": "prop/prop_signage/prop_signage.glb",
+      "position": [
+        55,
+        5.5
+      ],
+      "rotationY": 0,
+      "props": {
+        "kind": "signage"
+      }
+    },
+    {
+      "asset": "prop/prop_clay_box/prop_clay_box.glb",
+      "position": [
+        39.2,
+        -16.5
+      ],
+      "rotationY": 25,
+      "props": {
+        "kind": "clay_box"
+      }
+    },
+    {
+      "asset": "fx/fx_clay_debris/fx_clay_debris.glb",
+      "position": [
+        5.077434919774532,
+        27.734020894160494
+      ],
+      "rotationY": 31.395541420206428,
+      "scale": 1.213103794399649,
+      "yOffset": 0.02,
+      "props": {
+        "kind": "debris_scatter"
+      }
+    },
+    {
+      "asset": "fx/fx_clay_debris/fx_clay_debris.glb",
+      "position": [
+        -15.011166140437126,
+        20.902152319205925
+      ],
+      "rotationY": 10.261555267497897,
+      "scale": 1.3336351327132432,
+      "yOffset": 0.02,
+      "props": {
+        "kind": "debris_scatter"
+      }
+    },
+    {
+      "asset": "fx/fx_clay_debris/fx_clay_debris.glb",
+      "position": [
+        -1.1703626662492752,
+        26.78391890414059
+      ],
+      "rotationY": 127.81117818318307,
+      "scale": 0.9262049707118422,
+      "yOffset": 0.02,
+      "props": {
+        "kind": "debris_scatter"
+      }
+    },
+    {
+      "asset": "fx/fx_clay_debris/fx_clay_debris.glb",
+      "position": [
+        0.49589085578918457,
+        34.944853064836934
+      ],
+      "rotationY": 284.44475350901484,
+      "scale": 1.2760415686760096,
+      "yOffset": 0.02,
+      "props": {
+        "kind": "debris_scatter"
+      }
+    },
+    {
+      "asset": "fx/fx_clay_debris/fx_clay_debris.glb",
+      "position": [
+        -6.469246156513691,
+        22.723207471892238
+      ],
+      "rotationY": 283.4447255730629,
+      "scale": 1.30410034856759,
+      "yOffset": 0.02,
+      "props": {
+        "kind": "debris_scatter"
+      }
+    },
+    {
+      "asset": "fx/fx_clay_debris/fx_clay_debris.glb",
+      "position": [
+        12.694838464260101,
+        36.06493735034019
+      ],
+      "rotationY": 102.60726959444582,
+      "scale": 1.179612177796662,
+      "yOffset": 0.02,
+      "props": {
+        "kind": "debris_scatter"
+      }
+    },
+    {
+      "asset": "fx/fx_clay_debris/fx_clay_debris.glb",
+      "position": [
+        5.066798321902752,
+        21.26546897389926
+      ],
+      "rotationY": 309.36386497691274,
+      "scale": 1.3215481004677714,
+      "yOffset": 0.02,
+      "props": {
+        "kind": "debris_scatter"
+      }
+    },
+    {
+      "asset": "fx/fx_clay_debris/fx_clay_debris.glb",
+      "position": [
+        -0.086768239736557,
+        35.99716441286728
+      ],
+      "rotationY": 310.4204792249948,
+      "scale": 0.7663707223255187,
+      "yOffset": 0.02,
+      "props": {
+        "kind": "debris_scatter"
+      }
+    },
+    {
+      "asset": "fx/fx_clay_debris/fx_clay_debris.glb",
+      "position": [
+        1.715711198747158,
+        26.963447558693588
+      ],
+      "rotationY": 17.05531678162515,
+      "scale": 1.285198250412941,
+      "yOffset": 0.02,
+      "props": {
+        "kind": "debris_scatter"
+      }
+    },
+    {
+      "asset": "fx/fx_clay_debris/fx_clay_debris.glb",
+      "position": [
+        11.514192841947079,
+        19.35740998061374
+      ],
+      "rotationY": 355.09262854233384,
+      "scale": 0.8866803084500134,
+      "yOffset": 0.02,
+      "props": {
+        "kind": "debris_scatter"
+      }
+    },
+    {
+      "asset": "fx/fx_clay_debris/fx_clay_debris.glb",
+      "position": [
+        -11.745754227042198,
+        35.91900139627978
+      ],
+      "rotationY": 212.30846067890525,
+      "scale": 1.2732970536220818,
+      "yOffset": 0.02,
+      "props": {
+        "kind": "debris_scatter"
+      }
+    },
+    {
+      "asset": "fx/fx_clay_debris/fx_clay_debris.glb",
+      "position": [
+        -12.740526884794235,
+        29.394242342561483
+      ],
+      "rotationY": 99.97198943048716,
+      "scale": 1.076008756365627,
+      "yOffset": 0.02,
+      "props": {
+        "kind": "debris_scatter"
+      }
+    },
+    {
+      "asset": "fx/fx_clay_debris/fx_clay_debris.glb",
+      "position": [
+        5.523810759186745,
+        24.336334999417886
+      ],
+      "rotationY": 224.53136787749827,
+      "scale": 1.0221990746911616,
+      "yOffset": 0.02,
+      "props": {
+        "kind": "debris_scatter"
+      }
+    },
+    {
+      "asset": "fx/fx_clay_debris/fx_clay_debris.glb",
+      "position": [
+        4.352390438318253,
+        36.36022913316265
+      ],
+      "rotationY": 43.316097278147936,
+      "scale": 0.7716503315605223,
+      "yOffset": 0.02,
+      "props": {
+        "kind": "debris_scatter"
+      }
+    },
+    {
+      "asset": "fx/fx_clay_debris/fx_clay_debris.glb",
+      "position": [
+        -8.458447352051735,
+        19.11804487509653
+      ],
+      "rotationY": 149.1395670734346,
+      "scale": 1.232926560100168,
+      "yOffset": 0.02,
+      "props": {
+        "kind": "debris_scatter"
+      }
+    },
+    {
+      "asset": "fx/fx_clay_debris/fx_clay_debris.glb",
+      "position": [
+        50.17295504966751,
+        -0.1703607551753521
+      ],
+      "rotationY": 209.7387610282749,
+      "scale": 0.7147354869521223,
+      "yOffset": 0.02,
+      "props": {
+        "kind": "debris_scatter"
+      }
+    },
+    {
+      "asset": "fx/fx_clay_debris/fx_clay_debris.glb",
+      "position": [
+        50.581292202696204,
+        -11.866802680771798
+      ],
+      "rotationY": 198.59401937574148,
+      "scale": 0.7406811502994969,
+      "yOffset": 0.02,
+      "props": {
+        "kind": "debris_scatter"
+      }
+    },
+    {
+      "asset": "fx/fx_clay_debris/fx_clay_debris.glb",
+      "position": [
+        49.94570342171937,
+        -5.571319335605949
+      ],
+      "rotationY": 302.7025171648711,
+      "scale": 1.077638745587319,
+      "yOffset": 0.02,
+      "props": {
+        "kind": "debris_scatter"
+      }
+    },
+    {
+      "asset": "fx/fx_clay_debris/fx_clay_debris.glb",
+      "position": [
+        48.819337270688266,
+        -12.09200276620686
+      ],
+      "rotationY": 34.32681751437485,
+      "scale": 0.7083156908047386,
+      "yOffset": 0.02,
+      "props": {
+        "kind": "debris_scatter"
+      }
+    },
+    {
+      "asset": "fx/fx_clay_debris/fx_clay_debris.glb",
+      "position": [
+        49.542492079082876,
+        -6.495779277989641
+      ],
+      "rotationY": 104.14909176528454,
+      "scale": 1.212620631896425,
+      "yOffset": 0.02,
+      "props": {
+        "kind": "debris_scatter"
+      }
+    },
+    {
+      "asset": "fx/fx_clay_debris/fx_clay_debris.glb",
+      "position": [
+        64.57547657983378,
+        -12.543331266846508
+      ],
+      "rotationY": 81.80606419220567,
+      "scale": 1.2028191373683512,
+      "yOffset": 0.02,
+      "props": {
+        "kind": "debris_scatter"
+      }
+    },
+    {
+      "asset": "fx/fx_clay_debris/fx_clay_debris.glb",
+      "position": [
+        61.57114666327834,
+        -13.20181250362657
+      ],
+      "rotationY": 239.41477454267442,
+      "scale": 1.193629376962781,
+      "yOffset": 0.02,
+      "props": {
+        "kind": "debris_scatter"
+      }
+    },
+    {
+      "asset": "fx/fx_clay_debris/fx_clay_debris.glb",
+      "position": [
+        62.55224022222683,
+        -6.105328620877117
+      ],
+      "rotationY": 82.48107846826315,
+      "scale": 0.9457713009556755,
+      "yOffset": 0.02,
+      "props": {
+        "kind": "debris_scatter"
+      }
+    },
+    {
+      "asset": "fx/fx_clay_debris/fx_clay_debris.glb",
+      "position": [
+        42.738594161812216,
+        -3.1739990869536996
+      ],
+      "rotationY": 40.20850583910942,
+      "scale": 0.9210740597802214,
+      "yOffset": 0.02,
+      "props": {
+        "kind": "debris_scatter"
+      }
+    },
+    {
+      "asset": "fx/fx_clay_debris/fx_clay_debris.glb",
+      "position": [
+        52.04560659639537,
+        -16.927737409248948
+      ],
+      "rotationY": 16.91309197805822,
+      "scale": 0.7106895118253305,
+      "yOffset": 0.02,
+      "props": {
+        "kind": "debris_scatter"
+      }
+    },
+    {
+      "asset": "fx/fx_clay_debris/fx_clay_debris.glb",
+      "position": [
+        46.579892897978425,
+        -0.7185338200069964
+      ],
+      "rotationY": 205.4898389428854,
+      "scale": 1.1216423815465533,
+      "yOffset": 0.02,
+      "props": {
+        "kind": "debris_scatter"
+      }
+    },
+    {
+      "asset": "fx/fx_clay_debris/fx_clay_debris.glb",
+      "position": [
+        57.89315373590216,
+        -9.557664225110784
+      ],
+      "rotationY": 32.05229178071022,
+      "scale": 0.7844736009137705,
+      "yOffset": 0.02,
+      "props": {
+        "kind": "debris_scatter"
+      }
+    }
+  ]
+}

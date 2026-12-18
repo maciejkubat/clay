@@ -31,8 +31,9 @@ Template row (copy, fill in, keep the column order):
 
 ### Models
 
-| Asset path | Source | URL | License | Author | Attribution | Date added | Added by | Notes |
-| ---------- | ------ | --- | ------- | ------ | ----------- | ---------- | -------- | ----- |
+| Asset path                                | Source                                         | URL | License       | Author    | Attribution | Date added | Added by | Notes                                                                            |
+| ----------------------------------------- | ---------------------------------------------- | --- | ------------- | --------- | ----------- | ---------- | -------- | -------------------------------------------------------------------------------- |
+| `struct/*`, `prop/*`, `fx/*` range assets | Generated in Blender (`build_range_assets.py`) | —   | Project-owned | Clay team | —           | 2026-12-18 | Claude   | US-1.2 trap/skeet buildings, stands, markers, props, clay debris; procedural PBR |
 
 ### Textures and materials
 

@@ -163,7 +163,13 @@ async function main(): Promise<void> {
         continue;
       }
       try {
-        const r = await optimizeFile(file, out, { maxTextureSize, textures, geometry, logger });
+        const config = await readFolderConfig(file, inputDir);
+        const r = await optimizeFile(file, out, {
+          maxTextureSize: config.maxTextureSize ?? maxTextureSize,
+          textures,
+          geometry,
+          logger,
+        });
         optimized++;
         totalIn += r.inputBytes;
         totalOut += r.outputBytes;

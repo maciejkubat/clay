@@ -110,6 +110,14 @@ The countryside venue's terrain (`src/environment/terrain/`) is a 1 km² heightm
 - **Tuning:** the debug panel's **Terrain** folder has view modes (shaded, LOD, layer weights, normals), wireframe, freeze LOD, LOD distances, slope and height blend thresholds, tiling sizes, macro variation and layer tints.
 - **Layer textures:** CC0 from Poly Haven (see `docs/assets-licenses.md`), packed into GPU texture arrays at runtime.
 
+## Range structures (US-1.2)
+
+The countryside venue loads its static range from [`assets-src/venues/countryside/layout.json`](assets-src/venues/countryside/layout.json) via `VenueLayoutSystem` (`src/environment/layout/VenueLayout.ts`): trap bunker and five stands, skeet high/low houses and eight stands, numbered markers, fencing, benches, shell bins, signage, clay boxes and broken-clay debris. GLBs with `_LOD0/_LOD1/_LOD2` meshes become `THREE.LOD` objects (0/30/80 m); positions snap to `TerrainSystem.getHeightAt()`.
+
+- Dimensions and field coordinates: [`docs/range-layout.md`](docs/range-layout.md)
+- Source models/textures are built by [`tools/blender/scripts/build_range_assets.py`](tools/blender/scripts/build_range_assets.py), then `npm run assets:optimize` writes the optimized GLBs to `public/assets/`.
+- Layout files are validated by `parseLayout()` against `schemas/venue-layout.schema.json`; gameplay metadata lives in each item's `props` (`userData`).
+
 ## Lighting
 
 Physically based lighting (`src/rendering/lighting/`, US-2.1) comes from an HDR sky (`LightingSystem.loadSky()`):
