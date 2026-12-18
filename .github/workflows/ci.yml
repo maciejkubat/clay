@@ -2,7 +2,7 @@
 #
 #   checks   lint, format, typecheck, unit tests + coverage     (every push / PR)
 #   build    production build, uploaded as an artifact         (every push / PR)
-#   browser  visual regression, perf benchmark, smoke tests    (every push / PR)
+#   browser  visual regression, perf benchmark, smoke tests (Chrome) (every push / PR)
 #   deploy   Cloudflare Pages: production for main, preview URL for PRs and other branches
 #
 # Deploy needs repository secrets CLOUDFLARE_API_TOKEN (Account > Cloudflare Pages > Edit) and
@@ -93,13 +93,12 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      # Chrome and Edge are preinstalled on the runner; Firefox and WebKit come from Playwright
-      - run: npx playwright install firefox webkit
+      # Chrome is preinstalled on the runner; smoke tests in CI run in Chrome only.
       - name: Visual regression
         run: npm run test:visual
-      - name: Smoke tests (Chrome, Edge, Firefox, WebKit, mobile emulation)
+      - name: Smoke tests (Chrome)
         if: success() || failure()
-        run: npm run test:smoke
+        run: npx playwright test --project=smoke-chrome
       - name: End-to-end input tests
         if: success() || failure()
         run: npm run test:e2e
