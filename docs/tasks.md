@@ -27,516 +27,591 @@ This file splits each user story in [`user-stories.md`](./user-stories.md) into 
 
 ## Epic 12: Technical Foundation & Tooling
 
-*This epic comes first because every other epic depends on it.*
+_This epic comes first because every other epic depends on it._
 
-### US-12.1: Project setup `[M1]`
-- [ ] **T-12.1.1** Set up the Vite + TypeScript project (strict mode) and pin the `three` and `@types/three` versions (Dev). *2h*
-- [ ] **T-12.1.2** Configure ESLint, Prettier, EditorConfig, and a Husky pre-commit hook with lint-staged (Dev). *2h*
-- [ ] **T-12.1.3** Create the folder structure (`src/core`, `rendering`, `environment`, `gameplay`, `physics`, `audio`, `ui`, `public/assets`) and path aliases (Dev). *1h*
-- [ ] **T-12.1.4** Create the git repo, `.gitignore`, Git LFS for binary assets, and a README with setup instructions (Dev). *2h*
-- [ ] **T-12.1.5** Add environment config (dev/prod flags, `import.meta.env`) and a build script that reports bundle size (Dev). *1h*
+### US-12.1: Project setup `[M1]` ✅ Done (2026-12-18)
+
+- [x] **T-12.1.1** Set up the Vite + TypeScript project (strict mode) and pin the `three` and `@types/three` versions (Dev). _2h_
+  - Vite 8.4.4, TypeScript 6.0.3 (strict and extra checks), three/@types/three 0.187.0, all pinned exactly. TypeScript stays on 6.0.x because typescript-eslint 8 does not support 7.x yet. `tsconfig.json` (app) and `tsconfig.node.json` (tooling) are split so Node types stay out of browser code.
+- [x] **T-12.1.2** Configure ESLint, Prettier, EditorConfig, and a Husky pre-commit hook with lint-staged (Dev). _2h_
+  - ESLint 10 flat config with type-aware typescript-eslint rules plus eslint-config-prettier. Prettier 3. `.editorconfig`. Husky 9 `pre-commit` runs `lint-staged`.
+- [x] **T-12.1.3** Create the folder structure (`src/core`, `rendering`, `environment`, `gameplay`, `physics`, `audio`, `ui`, `public/assets`) and path aliases (Dev). _1h_
+  - Aliases `@/`, `@core/`, `@rendering/`, `@environment/`, `@gameplay/`, `@physics/`, `@audio/`, `@ui/` are defined in both `tsconfig.json` and `vite.config.ts`.
+- [x] **T-12.1.4** Create the git repo, `.gitignore`, Git LFS for binary assets, and a README with setup instructions (Dev). _2h_
+  - The repo already existed (origin: GitHub). Added `.gitignore`, `.gitattributes` (LFS for models, textures, HDRIs, audio and video; LF line endings) and `README.md`. Git LFS hooks are chained through Husky, because Husky overrides `core.hooksPath`.
+- [x] **T-12.1.5** Add environment config (dev/prod flags, `import.meta.env`) and a build script that reports bundle size (Dev). _1h_
+  - `src/core/config.ts` gives typed config (`VITE_DEBUG`, `VITE_MAX_PIXEL_RATIO`, `VITE_ASSET_BASE_URL`, `__APP_VERSION__`) with defaults in code. Overrides go in `.env.local`. `npm run analyze` writes a treemap to `dist/stats.html`, and every build prints gzip sizes.
 
 ### US-12.2: Game architecture `[M1]`
-- [ ] **T-12.2.1** Write the `Engine` bootstrap: renderer, scene, camera, resize handling and devicePixelRatio cap (Dev). *4h*
-- [ ] **T-12.2.2** Write the game loop with a fixed-timestep simulation (120 Hz), a variable-rate render loop and an interpolation alpha (Dev). *4h*
-- [ ] **T-12.2.3** Write the game state machine (Boot, Menu, Loading, Playing, Paused, Summary) with enter/exit hooks (Dev). *4h*
-- [ ] **T-12.2.4** Write a typed event bus (`EventBus<Events>`) for decoupled systems (Dev). *2h*
-- [ ] **T-12.2.5** Write the system/component registry (ECS-lite), with an update order and lifecycle (Dev). *6h*
-- [ ] **T-12.2.6** Write an object pool utility for clays, fragments, particles and shells (Dev). *3h*
-- [ ] **T-12.2.7** Write a seeded RNG service (for example mulberry32), used by all gameplay randomness so replays are deterministic (Dev). *2h*
-- [ ] **T-12.2.8** Write a camera rig abstraction (player head, weapon camera, spectator) that leaves room for later WebXR support (Dev). *3h*
+
+- [ ] **T-12.2.1** Write the `Engine` bootstrap: renderer, scene, camera, resize handling and devicePixelRatio cap (Dev). _4h_
+- [ ] **T-12.2.2** Write the game loop with a fixed-timestep simulation (120 Hz), a variable-rate render loop and an interpolation alpha (Dev). _4h_
+- [ ] **T-12.2.3** Write the game state machine (Boot, Menu, Loading, Playing, Paused, Summary) with enter/exit hooks (Dev). _4h_
+- [ ] **T-12.2.4** Write a typed event bus (`EventBus<Events>`) for decoupled systems (Dev). _2h_
+- [ ] **T-12.2.5** Write the system/component registry (ECS-lite), with an update order and lifecycle (Dev). _6h_
+- [ ] **T-12.2.6** Write an object pool utility for clays, fragments, particles and shells (Dev). _3h_
+- [ ] **T-12.2.7** Write a seeded RNG service (for example mulberry32), used by all gameplay randomness so replays are deterministic (Dev). _2h_
+- [ ] **T-12.2.8** Write a camera rig abstraction (player head, weapon camera, spectator) that leaves room for later WebXR support (Dev). _3h_
 
 ### US-12.3: Asset pipeline `[M1]`
-- [ ] **T-12.3.1** Write `docs/asset-guidelines.md`: units, axis, naming, LOD suffixes, ORM channel packing, texel density (Art). *3h*
-- [ ] **T-12.3.2** Write a Blender glTF export preset and a checklist (Art). *2h*
-- [ ] **T-12.3.3** Write the `scripts/optimize-assets` script with `gltf-transform` (KTX2 UASTC/ETC1S, Meshopt, texture resizing, dedupe, prune) (Dev). *6h*
-- [ ] **T-12.3.4** Write the `AssetLoader` service: GLTFLoader + KTX2Loader + MeshoptDecoder + DRACOLoader + RGBELoader/EXRLoader, with caching (Dev). *5h*
-- [ ] **T-12.3.5** Write an asset manifest per venue (JSON) for preloading and lazy loading (Dev). *3h*
-- [ ] **T-12.3.6** Create `docs/assets-licenses.md` and a license-tracking template (Art). *1h*
+
+- [ ] **T-12.3.1** Write `docs/asset-guidelines.md`: units, axis, naming, LOD suffixes, ORM channel packing, texel density (Art). _3h_
+- [ ] **T-12.3.2** Write a Blender glTF export preset and a checklist (Art). _2h_
+- [ ] **T-12.3.3** Write the `scripts/optimize-assets` script with `gltf-transform` (KTX2 UASTC/ETC1S, Meshopt, texture resizing, dedupe, prune) (Dev). _6h_
+- [ ] **T-12.3.4** Write the `AssetLoader` service: GLTFLoader + KTX2Loader + MeshoptDecoder + DRACOLoader + RGBELoader/EXRLoader, with caching (Dev). _5h_
+- [ ] **T-12.3.5** Write an asset manifest per venue (JSON) for preloading and lazy loading (Dev). _3h_
+- [ ] **T-12.3.6** Create `docs/assets-licenses.md` and a license-tracking template (Art). _1h_
 - **Dep:** T-12.3.4 needs T-12.2.1.
 
 ### US-12.4: Debug & profiling tools `[M1]`
-- [ ] **T-12.4.1** Add a `lil-gui` debug panel that is only included in dev builds (tree-shaken in production) (Dev). *2h*
-- [ ] **T-12.4.2** Add a `stats.js` / `three-perf` overlay (FPS, draw calls, triangles, geometries, textures, memory) (Dev). *2h*
-- [ ] **T-12.4.3** Add a debug-draw helper for lines, spheres and arrows, used for trajectories, shot cones and wind (Dev). *3h*
-- [ ] **T-12.4.4** Add a free-fly debug camera toggle (Dev). *2h*
-- [ ] **T-12.4.5** Add a debug panel registry so each system can register its own parameters (Dev). *2h*
+
+- [ ] **T-12.4.1** Add a `lil-gui` debug panel that is only included in dev builds (tree-shaken in production) (Dev). _2h_
+- [ ] **T-12.4.2** Add a `stats.js` / `three-perf` overlay (FPS, draw calls, triangles, geometries, textures, memory) (Dev). _2h_
+- [ ] **T-12.4.3** Add a debug-draw helper for lines, spheres and arrows, used for trajectories, shot cones and wind (Dev). _3h_
+- [ ] **T-12.4.4** Add a free-fly debug camera toggle (Dev). _2h_
+- [ ] **T-12.4.5** Add a debug panel registry so each system can register its own parameters (Dev). _2h_
 
 ### US-12.5: Automated testing `[M2]`
-- [ ] **T-12.5.1** Set up Vitest with coverage reporting (Dev). *2h*
-- [ ] **T-12.5.2** Write unit tests for ballistics and shot patterns (Dev). *4h*
-- [ ] **T-12.5.3** Write unit tests for clay flight physics, using deterministic golden trajectories (Dev). *4h*
-- [ ] **T-12.5.4** Write unit tests for scoring rules per discipline (Dev). *4h*
-- [ ] **T-12.5.5** Write unit tests for the state machine and settings migration (Dev). *2h*
-- [ ] **T-12.5.6** Set up Playwright visual regression with fixed seeds and a fixed camera for key scenes (Dev/QA). *6h*
-- [ ] **T-12.5.7** Add a CI performance benchmark scene that records frame time and fails when it regresses beyond a threshold (Dev). *5h*
+
+- [ ] **T-12.5.1** Set up Vitest with coverage reporting (Dev). _2h_
+- [ ] **T-12.5.2** Write unit tests for ballistics and shot patterns (Dev). _4h_
+- [ ] **T-12.5.3** Write unit tests for clay flight physics, using deterministic golden trajectories (Dev). _4h_
+- [ ] **T-12.5.4** Write unit tests for scoring rules per discipline (Dev). _4h_
+- [ ] **T-12.5.5** Write unit tests for the state machine and settings migration (Dev). _2h_
+- [ ] **T-12.5.6** Set up Playwright visual regression with fixed seeds and a fixed camera for key scenes (Dev/QA). _6h_
+- [ ] **T-12.5.7** Add a CI performance benchmark scene that records frame time and fails when it regresses beyond a threshold (Dev). _5h_
 
 ### US-12.6: Browser compatibility & deployment `[M1]`
-- [ ] **T-12.6.1** Add WebGL2/WebGPU capability detection and an "unsupported browser" fallback page (Dev). *2h*
-- [ ] **T-12.6.2** Set up a CI pipeline (GitHub Actions): lint, typecheck, test, build (Dev). *3h*
-- [ ] **T-12.6.3** Set up CD to static hosting (Netlify / Cloudflare Pages) with preview deploys for each PR (Dev). *3h*
-- [ ] **T-12.6.4** Run a cross-browser smoke test on Chrome, Edge, Firefox, Safari, iOS Safari and Android Chrome (QA). *4h*
-- [ ] **T-12.6.5** Set cache headers and compression (Brotli) for assets (Dev). *1h*
+
+- [ ] **T-12.6.1** Add WebGL2/WebGPU capability detection and an "unsupported browser" fallback page (Dev). _2h_
+- [ ] **T-12.6.2** Set up a CI pipeline (GitHub Actions): lint, typecheck, test, build (Dev). _3h_
+- [ ] **T-12.6.3** Set up CD to static hosting (Netlify / Cloudflare Pages) with preview deploys for each PR (Dev). _3h_
+- [ ] **T-12.6.4** Run a cross-browser smoke test on Chrome, Edge, Firefox, Safari, iOS Safari and Android Chrome (QA). _4h_
+- [ ] **T-12.6.5** Set cache headers and compression (Brotli) for assets (Dev). _1h_
 
 ### US-12.7: Settings persistence `[M1]`
-- [ ] **T-12.7.1** Write `SettingsStore`, a typed settings model with defaults (Dev). *3h*
-- [ ] **T-12.7.2** Write persistence to localStorage (settings) and IndexedDB (stats, replays), using `idb` (Dev). *3h*
-- [ ] **T-12.7.3** Add a schema version and a migration framework (Dev). *2h*
-- [ ] **T-12.7.4** Add reactive subscriptions so systems update when settings change (Dev). *2h*
+
+- [ ] **T-12.7.1** Write `SettingsStore`, a typed settings model with defaults (Dev). _3h_
+- [ ] **T-12.7.2** Write persistence to localStorage (settings) and IndexedDB (stats, replays), using `idb` (Dev). _3h_
+- [ ] **T-12.7.3** Add a schema version and a migration framework (Dev). _2h_
+- [ ] **T-12.7.4** Add reactive subscriptions so systems update when settings change (Dev). _2h_
 
 ---
 
 ## Epic 1: Photorealistic Environment
 
 ### US-1.1: Realistic terrain `[M1]`
-- [ ] **T-1.1.1** Create or source a 1 km² heightmap (16-bit PNG/RAW) for the first venue (Art). *4h*
-- [ ] **T-1.1.2** Write chunked terrain mesh generation from the heightmap (Dev). *6h*
-- [ ] **T-1.1.3** Add terrain LOD (chunk LOD or CDLOD) with geomorphing to avoid popping (Dev). *10h*
-- [ ] **T-1.1.4** Write a custom terrain shader (`onBeforeCompile` or TSL) with 4-layer splat-map PBR blending (Dev). *8h*
-- [ ] **T-1.1.5** Add automatic blending based on slope and height (rock on steep slopes) (Dev). *3h*
-- [ ] **T-1.1.6** Add anti-tiling: macro variation texture and stochastic/hex tiling (Dev). *5h*
-- [ ] **T-1.1.7** Source and prepare PBR texture sets for grass, dirt, gravel and rock (albedo, normal, ORM) (Art). *4h*
-- [ ] **T-1.1.8** Write a height query API (`getHeightAt(x, z)`) for placing objects and testing fragment ground collisions (Dev). *2h*
-- [ ] **T-1.1.9** Add debug GUI controls for blend thresholds and tiling scale (Dev). *1h*
+
+- [ ] **T-1.1.1** Create or source a 1 km² heightmap (16-bit PNG/RAW) for the first venue (Art). _4h_
+- [ ] **T-1.1.2** Write chunked terrain mesh generation from the heightmap (Dev). _6h_
+- [ ] **T-1.1.3** Add terrain LOD (chunk LOD or CDLOD) with geomorphing to avoid popping (Dev). _10h_
+- [ ] **T-1.1.4** Write a custom terrain shader (`onBeforeCompile` or TSL) with 4-layer splat-map PBR blending (Dev). _8h_
+- [ ] **T-1.1.5** Add automatic blending based on slope and height (rock on steep slopes) (Dev). _3h_
+- [ ] **T-1.1.6** Add anti-tiling: macro variation texture and stochastic/hex tiling (Dev). _5h_
+- [ ] **T-1.1.7** Source and prepare PBR texture sets for grass, dirt, gravel and rock (albedo, normal, ORM) (Art). _4h_
+- [ ] **T-1.1.8** Write a height query API (`getHeightAt(x, z)`) for placing objects and testing fragment ground collisions (Dev). _2h_
+- [ ] **T-1.1.9** Add debug GUI controls for blend thresholds and tiling scale (Dev). _1h_
 - **Dep:** T-2.1.1, T-12.3.4.
 
 ### US-1.2: Shooting stands & range structures `[M1]`
-- [ ] **T-1.2.1** Write the range layout spec: ISSF/NSSA dimensions for trap and skeet fields (UX/Dev). *3h*
-- [ ] **T-1.2.2** Model the trap house (bunker) with LOD0–LOD2 (Art). *10h*
-- [ ] **T-1.2.3** Model the skeet high house and low house (Art). *12h*
-- [ ] **T-1.2.4** Model the shooting stations: wooden stand, gun rest, station number markers, cage (Art). *8h*
-- [ ] **T-1.2.5** Model props: fencing, benches, shell bins, signage, clay boxes (Art). *10h*
-- [ ] **T-1.2.6** Texture all models with wear: weathered wood, rust, moss, dirt (Substance or a similar tool) (Art). *12h*
-- [ ] **T-1.2.7** Add broken-clay debris decals and scatter meshes around the field (Art). *4h*
-- [ ] **T-1.2.8** Write a layout loader that places structures from a JSON venue file (Dev). *4h*
-- [ ] **T-1.2.9** Run all assets through the optimization pipeline and validate real-world scale (Art/Dev). *2h*
+
+- [ ] **T-1.2.1** Write the range layout spec: ISSF/NSSA dimensions for trap and skeet fields (UX/Dev). _3h_
+- [ ] **T-1.2.2** Model the trap house (bunker) with LOD0–LOD2 (Art). _10h_
+- [ ] **T-1.2.3** Model the skeet high house and low house (Art). _12h_
+- [ ] **T-1.2.4** Model the shooting stations: wooden stand, gun rest, station number markers, cage (Art). _8h_
+- [ ] **T-1.2.5** Model props: fencing, benches, shell bins, signage, clay boxes (Art). _10h_
+- [ ] **T-1.2.6** Texture all models with wear: weathered wood, rust, moss, dirt (Substance or a similar tool) (Art). _12h_
+- [ ] **T-1.2.7** Add broken-clay debris decals and scatter meshes around the field (Art). _4h_
+- [ ] **T-1.2.8** Write a layout loader that places structures from a JSON venue file (Dev). _4h_
+- [ ] **T-1.2.9** Run all assets through the optimization pipeline and validate real-world scale (Art/Dev). _2h_
 - **Dep:** T-12.3.3, T-1.1.8.
 
 ### US-1.3: Dense vegetation `[M1]`
-- [ ] **T-1.3.1** Write an instanced grass system (`InstancedMesh`) in chunks around the camera (Dev). *10h*
-- [ ] **T-1.3.2** Write a grass shader with a wind sway vertex animation and fake translucency (Dev). *6h*
-- [ ] **T-1.3.3** Add a grass density map so grass is excluded from paths and stand areas (Dev). *3h*
-- [ ] **T-1.3.4** Fade grass out with distance and dither it to avoid hard edges (Dev). *2h*
-- [ ] **T-1.3.5** Source or model 3–5 tree species with LOD0–LOD2 (Art). *16h*
-- [ ] **T-1.3.6** Generate tree impostors (octahedral or billboard) for the far distance (Art/Dev). *8h*
-- [ ] **T-1.3.7** Write a tree and bush scatter system (Poisson disk, driven by a mask) (Dev). *5h*
-- [ ] **T-1.3.8** Write the foliage material: alpha-to-coverage, two-sided, translucency, wind on branches (Dev). *6h*
-- [ ] **T-1.3.9** Write the global `WindSystem` (direction, strength, gust noise) as shared uniforms (Dev). *3h*
-- [ ] **T-1.3.10** Profile and tune the density budget for each quality preset (Dev). *3h*
+
+- [ ] **T-1.3.1** Write an instanced grass system (`InstancedMesh`) in chunks around the camera (Dev). _10h_
+- [ ] **T-1.3.2** Write a grass shader with a wind sway vertex animation and fake translucency (Dev). _6h_
+- [ ] **T-1.3.3** Add a grass density map so grass is excluded from paths and stand areas (Dev). _3h_
+- [ ] **T-1.3.4** Fade grass out with distance and dither it to avoid hard edges (Dev). _2h_
+- [ ] **T-1.3.5** Source or model 3–5 tree species with LOD0–LOD2 (Art). _16h_
+- [ ] **T-1.3.6** Generate tree impostors (octahedral or billboard) for the far distance (Art/Dev). _8h_
+- [ ] **T-1.3.7** Write a tree and bush scatter system (Poisson disk, driven by a mask) (Dev). _5h_
+- [ ] **T-1.3.8** Write the foliage material: alpha-to-coverage, two-sided, translucency, wind on branches (Dev). _6h_
+- [ ] **T-1.3.9** Write the global `WindSystem` (direction, strength, gust noise) as shared uniforms (Dev). _3h_
+- [ ] **T-1.3.10** Profile and tune the density budget for each quality preset (Dev). _3h_
 - **Dep:** T-1.1.8.
 
 ### US-1.4: Distant scenery & skyline `[M1]`
-- [ ] **T-1.4.1** Source a high-resolution HDRI (16k EXR) for the venue's sky (Art). *1h*
-- [ ] **T-1.4.2** Write a procedural sky option (physical atmospheric scattering, extending three.js `Sky` or a custom version) (Dev). *6h*
-- [ ] **T-1.4.3** Model distant hills and forest-line backdrop meshes (Art). *6h*
-- [ ] **T-1.4.4** Add an aerial perspective/fog shader that blends to the sky color (Dev). *4h*
-- [ ] **T-1.4.5** Check every station for visible world edges and fix any gaps (QA/Art). *2h*
+
+- [ ] **T-1.4.1** Source a high-resolution HDRI (16k EXR) for the venue's sky (Art). _1h_
+- [ ] **T-1.4.2** Write a procedural sky option (physical atmospheric scattering, extending three.js `Sky` or a custom version) (Dev). _6h_
+- [ ] **T-1.4.3** Model distant hills and forest-line backdrop meshes (Art). _6h_
+- [ ] **T-1.4.4** Add an aerial perspective/fog shader that blends to the sky color (Dev). _4h_
+- [ ] **T-1.4.5** Check every station for visible world edges and fix any gaps (QA/Art). _2h_
 
 ### US-1.5: Multiple shooting locations `[M2 for venue 2, M3 for the rest]`
-- [ ] **T-1.5.1** Write the venue definition schema (terrain, vegetation set, sky preset, ambient audio, layout) (Dev). *3h*
-- [ ] **T-1.5.2** Write the venue loader/unloader, disposing GPU resources to prevent leaks (Dev). *5h*
-- [ ] **T-1.5.3** Build a venue selection UI with thumbnails (UX/Dev). *4h*
-- [ ] **T-1.5.4** Build venue 2, an alpine valley: terrain, vegetation, sky, layout (Art). *40h*
-- [ ] **T-1.5.5** Build venue 3, a desert range (Art). *40h* `[M3]`
-- [ ] **T-1.5.6** Build venue 4, a coastal cliff (needs US-1.7) (Art). *40h* `[M3]`
+
+- [ ] **T-1.5.1** Write the venue definition schema (terrain, vegetation set, sky preset, ambient audio, layout) (Dev). _3h_
+- [ ] **T-1.5.2** Write the venue loader/unloader, disposing GPU resources to prevent leaks (Dev). _5h_
+- [ ] **T-1.5.3** Build a venue selection UI with thumbnails (UX/Dev). _4h_
+- [ ] **T-1.5.4** Build venue 2, an alpine valley: terrain, vegetation, sky, layout (Art). _40h_
+- [ ] **T-1.5.5** Build venue 3, a desert range (Art). _40h_ `[M3]`
+- [ ] **T-1.5.6** Build venue 4, a coastal cliff (needs US-1.7) (Art). _40h_ `[M3]`
 - **Dep:** T-12.3.5, T-8.4.x.
 
 ### US-1.6: Ambient life & details `[M2]`
-- [ ] **T-1.6.1** Model a windsock and flags and animate them from `WindSystem` (vertex shader or cloth approximation) (Art/Dev). *5h*
-- [ ] **T-1.6.2** Add spent shell ejection physics with pooling and a lifetime cap (Dev). *3h*
-- [ ] **T-1.6.3** Add ambient particle systems (dust motes, pollen, leaves) configured per venue (Dev). *4h*
-- [ ] **T-1.6.4** Add birds flying in the far distance (boids, flocks of instanced meshes) (Dev). *5h*
+
+- [ ] **T-1.6.1** Model a windsock and flags and animate them from `WindSystem` (vertex shader or cloth approximation) (Art/Dev). _5h_
+- [ ] **T-1.6.2** Add spent shell ejection physics with pooling and a lifetime cap (Dev). _3h_
+- [ ] **T-1.6.3** Add ambient particle systems (dust motes, pollen, leaves) configured per venue (Dev). _4h_
+- [ ] **T-1.6.4** Add birds flying in the far distance (boids, flocks of instanced meshes) (Dev). _5h_
 
 ### US-1.7: Water & reflections `[M3]`
-- [ ] **T-1.7.1** Write a water shader: animated normals, Fresnel, refraction, depth-based color (Dev). *8h*
-- [ ] **T-1.7.2** Add planar reflections (`Reflector`) or SSR, depending on the quality preset (Dev). *5h*
-- [ ] **T-1.7.3** Add a splash particle effect when fragments hit water (Dev). *2h*
-- [ ] **T-1.7.4** Add shoreline foam and wet sand blending (Dev/Art). *4h*
+
+- [ ] **T-1.7.1** Write a water shader: animated normals, Fresnel, refraction, depth-based color (Dev). _8h_
+- [ ] **T-1.7.2** Add planar reflections (`Reflector`) or SSR, depending on the quality preset (Dev). _5h_
+- [ ] **T-1.7.3** Add a splash particle effect when fragments hit water (Dev). _2h_
+- [ ] **T-1.7.4** Add shoreline foam and wet sand blending (Dev/Art). _4h_
 
 ---
 
 ## Epic 2: Lighting, Atmosphere & Weather
 
 ### US-2.1: Physically based lighting `[M1]`
-- [ ] **T-2.1.1** Configure the renderer: sRGB output, ACES/AgX tone mapping, exposure, physically correct units (Dev). *2h*
-- [ ] **T-2.1.2** Add HDRI → PMREM environment map generation and scene environment lighting (Dev). *2h*
-- [ ] **T-2.1.3** Set up the directional sun light, matched to the HDRI's sun direction (Dev). *2h*
-- [ ] **T-2.1.4** Add cascaded shadow maps (`three/addons/csm`), with cascades tuned for the range (Dev). *6h*
-- [ ] **T-2.1.5** Tune soft shadows (PCF/PCSS), bias and normal bias so there is no acne or peter-panning (Dev). *3h*
-- [ ] **T-2.1.6** Create a material calibration scene (gray card, chrome ball, color checker) to validate PBR (Dev/Art). *3h*
+
+- [ ] **T-2.1.1** Configure the renderer: sRGB output, ACES/AgX tone mapping, exposure, physically correct units (Dev). _2h_
+- [ ] **T-2.1.2** Add HDRI → PMREM environment map generation and scene environment lighting (Dev). _2h_
+- [ ] **T-2.1.3** Set up the directional sun light, matched to the HDRI's sun direction (Dev). _2h_
+- [ ] **T-2.1.4** Add cascaded shadow maps (`three/addons/csm`), with cascades tuned for the range (Dev). _6h_
+- [ ] **T-2.1.5** Tune soft shadows (PCF/PCSS), bias and normal bias so there is no acne or peter-panning (Dev). _3h_
+- [ ] **T-2.1.6** Create a material calibration scene (gray card, chrome ball, color checker) to validate PBR (Dev/Art). _3h_
 
 ### US-2.2: Post-processing pipeline `[M1]`
-- [ ] **T-2.2.1** Integrate the `postprocessing` library (pmndrs) or the three.js `EffectComposer` / TSL post nodes (Dev). *3h*
-- [ ] **T-2.2.2** Add SSAO/GTAO (N8AO or similar) (Dev). *3h*
-- [ ] **T-2.2.3** Add bloom with threshold tuning for highlights and the sun (Dev). *2h*
-- [ ] **T-2.2.4** Add color grading with LUT support, plus authoring a default LUT for each venue (Dev/Art). *4h*
-- [ ] **T-2.2.5** Add anti-aliasing (SMAA default, TAA option with jitter and reprojection) (Dev). *6h*
-- [ ] **T-2.2.6** Add a vignette and optional chromatic aberration (Dev). *1h*
-- [ ] **T-2.2.7** Add depth of field that turns on when the gun is mounted (focus on the target distance) (Dev). *4h*
-- [ ] **T-2.2.8** Add a lens flare toward the sun (occlusion-tested) (Dev). *3h*
-- [ ] **T-2.2.9** Add optional motion blur (camera only) (Dev). *3h*
-- [ ] **T-2.2.10** Connect each effect toggle to `SettingsStore` (Dev). *2h*
+
+- [ ] **T-2.2.1** Integrate the `postprocessing` library (pmndrs) or the three.js `EffectComposer` / TSL post nodes (Dev). _3h_
+- [ ] **T-2.2.2** Add SSAO/GTAO (N8AO or similar) (Dev). _3h_
+- [ ] **T-2.2.3** Add bloom with threshold tuning for highlights and the sun (Dev). _2h_
+- [ ] **T-2.2.4** Add color grading with LUT support, plus authoring a default LUT for each venue (Dev/Art). _4h_
+- [ ] **T-2.2.5** Add anti-aliasing (SMAA default, TAA option with jitter and reprojection) (Dev). _6h_
+- [ ] **T-2.2.6** Add a vignette and optional chromatic aberration (Dev). _1h_
+- [ ] **T-2.2.7** Add depth of field that turns on when the gun is mounted (focus on the target distance) (Dev). _4h_
+- [ ] **T-2.2.8** Add a lens flare toward the sun (occlusion-tested) (Dev). _3h_
+- [ ] **T-2.2.9** Add optional motion blur (camera only) (Dev). _3h_
+- [ ] **T-2.2.10** Connect each effect toggle to `SettingsStore` (Dev). _2h_
 
 ### US-2.3: Time of day `[M2]`
-- [ ] **T-2.3.1** Write the `TimeOfDay` system: sun azimuth and elevation from the time value (Dev). *3h*
-- [ ] **T-2.3.2** Add sky/HDRI blending or a procedural sky driven by sun position (Dev). *5h*
-- [ ] **T-2.3.3** Add gradients for light color, intensity, fog color and exposure over the day (Dev). *3h*
-- [ ] **T-2.3.4** Create presets for dawn, midday, golden hour and dusk (Art). *3h*
-- [ ] **T-2.3.5** Add sun glare and visibility tuning for low sun (Dev). *2h*
+
+- [ ] **T-2.3.1** Write the `TimeOfDay` system: sun azimuth and elevation from the time value (Dev). _3h_
+- [ ] **T-2.3.2** Add sky/HDRI blending or a procedural sky driven by sun position (Dev). _5h_
+- [ ] **T-2.3.3** Add gradients for light color, intensity, fog color and exposure over the day (Dev). _3h_
+- [ ] **T-2.3.4** Create presets for dawn, midday, golden hour and dusk (Art). _3h_
+- [ ] **T-2.3.5** Add sun glare and visibility tuning for low sun (Dev). _2h_
 
 ### US-2.4: Dynamic weather `[M2]`
-- [ ] **T-2.4.1** Write the `WeatherSystem` state model (clear, overcast, rain, fog) with transitions (Dev). *4h*
-- [ ] **T-2.4.2** Add layered/volumetric cloud rendering (raymarched or noise-textured layers) (Dev). *12h*
-- [ ] **T-2.4.3** Add an overcast lighting profile (softer shadows, lower contrast, a different IBL) (Dev). *3h*
-- [ ] **T-2.4.4** Add GPU rain particles that follow the camera (Dev). *4h*
-- [ ] **T-2.4.5** Add a wet-surface shader (darker albedo, lower roughness, puddle mask) (Dev). *6h*
-- [ ] **T-2.4.6** Add height and exponential fog (Dev). *2h*
-- [ ] **T-2.4.7** Connect wind settings to `WindSystem` and clay physics (Dev). *2h*
-- [ ] **T-2.4.8** Add weather selection to the pre-round setup UI (UX/Dev). *2h*
+
+- [ ] **T-2.4.1** Write the `WeatherSystem` state model (clear, overcast, rain, fog) with transitions (Dev). _4h_
+- [ ] **T-2.4.2** Add layered/volumetric cloud rendering (raymarched or noise-textured layers) (Dev). _12h_
+- [ ] **T-2.4.3** Add an overcast lighting profile (softer shadows, lower contrast, a different IBL) (Dev). _3h_
+- [ ] **T-2.4.4** Add GPU rain particles that follow the camera (Dev). _4h_
+- [ ] **T-2.4.5** Add a wet-surface shader (darker albedo, lower roughness, puddle mask) (Dev). _6h_
+- [ ] **T-2.4.6** Add height and exponential fog (Dev). _2h_
+- [ ] **T-2.4.7** Connect wind settings to `WindSystem` and clay physics (Dev). _2h_
+- [ ] **T-2.4.8** Add weather selection to the pre-round setup UI (UX/Dev). _2h_
 
 ### US-2.5: Volumetric atmosphere `[M3]`
-- [ ] **T-2.5.1** Add screen-space god rays (radial blur from the sun's position) (Dev). *4h*
-- [ ] **T-2.5.2** Tune aerial perspective to match each venue (Art). *2h*
+
+- [ ] **T-2.5.1** Add screen-space god rays (radial blur from the sun's position) (Dev). _4h_
+- [ ] **T-2.5.2** Tune aerial perspective to match each venue (Art). _2h_
 
 ---
 
 ## Epic 3: Shotgun & Shooting Mechanics
 
 ### US-3.1: First-person shotgun view `[M1]`
-- [ ] **T-3.1.1** Model a high-detail over-and-under shotgun, including first-person hands/gloves (Art). *24h*
-- [ ] **T-3.1.2** Texture it with PBR: engraved receiver, walnut stock, blued barrels (Art). *12h*
-- [ ] **T-3.1.3** Rig and animate it: idle, mount, unmount, fire, open, eject, load, close (Art). *16h*
-- [ ] **T-3.1.4** Write the weapon render layer: a separate camera/pass with its own FOV and depth cleared so it never clips (Dev). *4h*
-- [ ] **T-3.1.5** Add procedural idle sway, breathing and movement bob (Dev). *3h*
-- [ ] **T-3.1.6** Write a weapon animation state machine (`AnimationMixer`) (Dev). *4h*
+
+- [ ] **T-3.1.1** Model a high-detail over-and-under shotgun, including first-person hands/gloves (Art). _24h_
+- [ ] **T-3.1.2** Texture it with PBR: engraved receiver, walnut stock, blued barrels (Art). _12h_
+- [ ] **T-3.1.3** Rig and animate it: idle, mount, unmount, fire, open, eject, load, close (Art). _16h_
+- [ ] **T-3.1.4** Write the weapon render layer: a separate camera/pass with its own FOV and depth cleared so it never clips (Dev). _4h_
+- [ ] **T-3.1.5** Add procedural idle sway, breathing and movement bob (Dev). _3h_
+- [ ] **T-3.1.6** Write a weapon animation state machine (`AnimationMixer`) (Dev). _4h_
 
 ### US-3.2: Mount & aim `[M1]`
-- [ ] **T-3.2.1** Add a mount/unmount input action with a blended camera transition to the rib/bead alignment (Dev). *4h*
-- [ ] **T-3.2.2** Add separate sensitivity for hip and mounted aiming (Dev). *1h*
-- [ ] **T-3.2.3** Add an optional low-gun start rule (mounting only after "Pull") (Dev). *2h*
-- [ ] **T-3.2.4** Narrow the FOV when mounted (optional, small zoom) (Dev). *1h*
+
+- [ ] **T-3.2.1** Add a mount/unmount input action with a blended camera transition to the rib/bead alignment (Dev). _4h_
+- [ ] **T-3.2.2** Add separate sensitivity for hip and mounted aiming (Dev). _1h_
+- [ ] **T-3.2.3** Add an optional low-gun start rule (mounting only after "Pull") (Dev). _2h_
+- [ ] **T-3.2.4** Narrow the FOV when mounted (optional, small zoom) (Dev). _1h_
 
 ### US-3.3: Firing & shot pattern `[M1]`
-- [ ] **T-3.3.1** Write the `Ballistics` module: pellet count from the load, muzzle velocity, drag on pellets (Dev). *4h*
-- [ ] **T-3.3.2** Write a choke model mapping choke type to spread over distance (Dev). *3h*
-- [ ] **T-3.3.3** Write shot-cloud simulation: a moving pellet cloud with finite speed, checked against clays each tick (Dev). *8h*
-- [ ] **T-3.3.4** Write the hit test: count pellets that intersect each clay's bounding volume and apply a configurable N-pellet threshold (Dev). *4h*
-- [ ] **T-3.3.5** Emit a `ShotResolved` event with pellet hit count and impact point (Dev). *1h*
-- [ ] **T-3.3.6** Add a debug visualization of the pattern and pellet positions (Dev). *2h*
+
+- [ ] **T-3.3.1** Write the `Ballistics` module: pellet count from the load, muzzle velocity, drag on pellets (Dev). _4h_
+- [ ] **T-3.3.2** Write a choke model mapping choke type to spread over distance (Dev). _3h_
+- [ ] **T-3.3.3** Write shot-cloud simulation: a moving pellet cloud with finite speed, checked against clays each tick (Dev). _8h_
+- [ ] **T-3.3.4** Write the hit test: count pellets that intersect each clay's bounding volume and apply a configurable N-pellet threshold (Dev). _4h_
+- [ ] **T-3.3.5** Emit a `ShotResolved` event with pellet hit count and impact point (Dev). _1h_
+- [ ] **T-3.3.6** Add a debug visualization of the pattern and pellet positions (Dev). _2h_
 - **Dep:** T-4.2.x (clay physics) must be done before the hit test.
 
 ### US-3.4: Two barrels & reloading `[M1]`
-- [ ] **T-3.4.1** Write the barrel state model (2 barrels, loaded/fired) and fire selection (Dev). *2h*
-- [ ] **T-3.4.2** Add the reload action and connect it to the animation sequence, with input locked during reload (Dev). *3h*
-- [ ] **T-3.4.3** Emit events for the HUD barrel indicator (Dev). *1h*
+
+- [ ] **T-3.4.1** Write the barrel state model (2 barrels, loaded/fired) and fire selection (Dev). _2h_
+- [ ] **T-3.4.2** Add the reload action and connect it to the animation sequence, with input locked during reload (Dev). _3h_
+- [ ] **T-3.4.3** Emit events for the HUD barrel indicator (Dev). _1h_
 
 ### US-3.5: Recoil `[M1]`
-- [ ] **T-3.5.1** Add procedural camera kick with spring-damper recovery of about 250 ms (Dev). *3h*
-- [ ] **T-3.5.2** Add the weapon recoil animation layer (Dev). *2h*
-- [ ] **T-3.5.3** Add a muzzle flash sprite, a short-lived point light and a smoke puff (Dev/Art). *4h*
-- [ ] **T-3.5.4** Add a recoil intensity multiplier setting (Dev). *1h*
+
+- [ ] **T-3.5.1** Add procedural camera kick with spring-damper recovery of about 250 ms (Dev). _3h_
+- [ ] **T-3.5.2** Add the weapon recoil animation layer (Dev). _2h_
+- [ ] **T-3.5.3** Add a muzzle flash sprite, a short-lived point light and a smoke puff (Dev/Art). _4h_
+- [ ] **T-3.5.4** Add a recoil intensity multiplier setting (Dev). _1h_
 
 ### US-3.6: Gun customization `[M3]`
-- [ ] **T-3.6.1** Write the gun definition data model (handling stats, model, sounds) (Dev). *2h*
-- [ ] **T-3.6.2** Model and texture a trap gun and a semi-auto (Art). *40h*
-- [ ] **T-3.6.3** Write the loadout UI for gun, choke and cartridge (UX/Dev). *5h*
-- [ ] **T-3.6.4** Save loadouts per discipline (Dev). *1h*
+
+- [ ] **T-3.6.1** Write the gun definition data model (handling stats, model, sounds) (Dev). _2h_
+- [ ] **T-3.6.2** Model and texture a trap gun and a semi-auto (Art). _40h_
+- [ ] **T-3.6.3** Write the loadout UI for gun, choke and cartridge (UX/Dev). _5h_
+- [ ] **T-3.6.4** Save loadouts per discipline (Dev). _1h_
 
 ### US-3.7: Shot trail & hit feedback `[M2]`
-- [ ] **T-3.7.1** Record shot-cloud and clay positions at the moment of the closest pass (Dev). *2h*
-- [ ] **T-3.7.2** Render a ghost shot cloud and a clay marker overlay in training mode (Dev). *3h*
-- [ ] **T-3.7.3** Classify each miss as behind, ahead, over or under, and show a text hint (Dev). *2h*
+
+- [ ] **T-3.7.1** Record shot-cloud and clay positions at the moment of the closest pass (Dev). _2h_
+- [ ] **T-3.7.2** Render a ghost shot cloud and a clay marker overlay in training mode (Dev). _3h_
+- [ ] **T-3.7.3** Classify each miss as behind, ahead, over or under, and show a text hint (Dev). _2h_
 
 ---
 
 ## Epic 4: Clay Targets & Physics
 
 ### US-4.1: Clay target models `[M1]`
-- [ ] **T-4.1.1** Model the clay types at accurate dimensions: Standard, Midi, Mini, Battue, Rabbit, Rocket (Art). *6h*
-- [ ] **T-4.1.2** Create PBR materials with color variants (orange, black, white, pink, green) (Art). *2h*
-- [ ] **T-4.1.3** Write a `ClayType` config with mass, diameter, drag coefficient and lift coefficient (Dev). *2h*
+
+- [ ] **T-4.1.1** Model the clay types at accurate dimensions: Standard, Midi, Mini, Battue, Rabbit, Rocket (Art). _6h_
+- [ ] **T-4.1.2** Create PBR materials with color variants (orange, black, white, pink, green) (Art). _2h_
+- [ ] **T-4.1.3** Write a `ClayType` config with mass, diameter, drag coefficient and lift coefficient (Dev). _2h_
 
 ### US-4.2: Realistic flight trajectory `[M1]`
-- [ ] **T-4.2.1** Write the clay rigid-body integrator (semi-implicit Euler or RK4 at a fixed step) (Dev). *4h*
-- [ ] **T-4.2.2** Add aerodynamics: drag, spin-induced lift, spin decay, angle of attack (Dev). *8h*
-- [ ] **T-4.2.3** Add the Battue edge-on flight and the turn-over/drop behavior (Dev). *4h*
-- [ ] **T-4.2.4** Add rabbit ground rolling and bouncing (ground collision through the height query) (Dev). *5h*
-- [ ] **T-4.2.5** Tune parameters against real-world data (speed, range, flight time) (Dev). *4h*
-- [ ] **T-4.2.6** Add render interpolation between physics steps (Dev). *1h*
-- [ ] **T-4.2.7** Check determinism with the seeded RNG (Dev). *1h*
+
+- [ ] **T-4.2.1** Write the clay rigid-body integrator (semi-implicit Euler or RK4 at a fixed step) (Dev). _4h_
+- [ ] **T-4.2.2** Add aerodynamics: drag, spin-induced lift, spin decay, angle of attack (Dev). _8h_
+- [ ] **T-4.2.3** Add the Battue edge-on flight and the turn-over/drop behavior (Dev). _4h_
+- [ ] **T-4.2.4** Add rabbit ground rolling and bouncing (ground collision through the height query) (Dev). _5h_
+- [ ] **T-4.2.5** Tune parameters against real-world data (speed, range, flight time) (Dev). _4h_
+- [ ] **T-4.2.6** Add render interpolation between physics steps (Dev). _1h_
+- [ ] **T-4.2.7** Check determinism with the seeded RNG (Dev). _1h_
 
 ### US-4.3: Wind influence `[M2]`
-- [ ] **T-4.3.1** Apply the wind vector as a relative airspeed in the drag/lift calculation (Dev). *2h*
-- [ ] **T-4.3.2** Add gust noise with bounded amplitude (Dev). *1h*
+
+- [ ] **T-4.3.1** Apply the wind vector as a relative airspeed in the drag/lift calculation (Dev). _2h_
+- [ ] **T-4.3.2** Add gust noise with bounded amplitude (Dev). _1h_
 
 ### US-4.4: Satisfying target breaks `[M1]`
-- [ ] **T-4.4.1** Pre-fracture clay meshes (Voronoi, in Blender) with 3 variants per type (Art). *6h*
-- [ ] **T-4.4.2** Write the fragment simulation: inherited velocity, pellet impulse, rotation, gravity, ground collision (Dev). *6h*
-- [ ] **T-4.4.3** Map hit severity to break type: chip (1–2 fragments), break, or smoke ball (dust only) (Dev). *3h*
-- [ ] **T-4.4.4** Add a colored dust particle burst (GPU particles, soft particles) (Dev). *4h*
-- [ ] **T-4.4.5** Pool fragments, fading them out after a lifetime, with a cap on active fragments (Dev). *2h*
-- [ ] **T-4.4.6** Check that breaks don't cause frame hitches over 33 ms (QA). *1h*
+
+- [ ] **T-4.4.1** Pre-fracture clay meshes (Voronoi, in Blender) with 3 variants per type (Art). _6h_
+- [ ] **T-4.4.2** Write the fragment simulation: inherited velocity, pellet impulse, rotation, gravity, ground collision (Dev). _6h_
+- [ ] **T-4.4.3** Map hit severity to break type: chip (1–2 fragments), break, or smoke ball (dust only) (Dev). _3h_
+- [ ] **T-4.4.4** Add a colored dust particle burst (GPU particles, soft particles) (Dev). _4h_
+- [ ] **T-4.4.5** Pool fragments, fading them out after a lifetime, with a cap on active fragments (Dev). _2h_
+- [ ] **T-4.4.6** Check that breaks don't cause frame hitches over 33 ms (QA). _1h_
 
 ### US-4.5: Trap machines `[M2]`
-- [ ] **T-4.5.1** Model and animate a trap machine (throwing arm) (Art). *10h*
-- [ ] **T-4.5.2** Write a `TrapMachine` entity with position, angle, elevation, speed, oscillation and target type (Dev). *4h*
-- [ ] **T-4.5.3** Sync the launch animation with clay spawning (Dev). *1h*
+
+- [ ] **T-4.5.1** Model and animate a trap machine (throwing arm) (Art). _10h_
+- [ ] **T-4.5.2** Write a `TrapMachine` entity with position, angle, elevation, speed, oscillation and target type (Dev). _4h_
+- [ ] **T-4.5.3** Sync the launch animation with clay spawning (Dev). _1h_
 
 ### US-4.6: Pull & call system `[M1]`
-- [ ] **T-4.6.1** Add the "Pull" input action that triggers the trap release (Dev). *1h*
-- [ ] **T-4.6.2** Add a configurable random release delay using the seeded RNG (Dev). *1h*
-- [ ] **T-4.6.3** Add optional voice "Pull" detection by microphone level threshold, with a Web Speech API fallback (Dev). *5h*
-- [ ] **T-4.6.4** Handle microphone permission and add a calibration UI (UX/Dev). *2h*
+
+- [ ] **T-4.6.1** Add the "Pull" input action that triggers the trap release (Dev). _1h_
+- [ ] **T-4.6.2** Add a configurable random release delay using the seeded RNG (Dev). _1h_
+- [ ] **T-4.6.3** Add optional voice "Pull" detection by microphone level threshold, with a Web Speech API fallback (Dev). _5h_
+- [ ] **T-4.6.4** Handle microphone permission and add a calibration UI (UX/Dev). _2h_
 
 ---
 
 ## Epic 5: Game Modes & Disciplines
 
 ### US-5.1: Trap (DTL / Olympic Trap) `[M1]`
-- [ ] **T-5.1.1** Write a discipline rule engine interface (`DisciplineRules`: sequence, shots allowed, scoring) (Dev). *4h*
-- [ ] **T-5.1.2** Implement DTL rules: 5 stations, 25 targets, angles within 22°, 2 shots allowed (Dev). *4h*
-- [ ] **T-5.1.3** Implement Olympic Trap rules: 15 traps, fixed schemes (Dev). *5h*
-- [ ] **T-5.1.4** Add station rotation and a player transition between stations (Dev). *3h*
-- [ ] **T-5.1.5** Set up the trap range layout in the venue (Dev/Art). *2h*
+
+- [ ] **T-5.1.1** Write a discipline rule engine interface (`DisciplineRules`: sequence, shots allowed, scoring) (Dev). _4h_
+- [ ] **T-5.1.2** Implement DTL rules: 5 stations, 25 targets, angles within 22°, 2 shots allowed (Dev). _4h_
+- [ ] **T-5.1.3** Implement Olympic Trap rules: 15 traps, fixed schemes (Dev). _5h_
+- [ ] **T-5.1.4** Add station rotation and a player transition between stations (Dev). _3h_
+- [ ] **T-5.1.5** Set up the trap range layout in the venue (Dev/Art). _2h_
 
 ### US-5.2: Skeet `[M2]`
-- [ ] **T-5.2.1** Implement skeet rules: 8 stations, high/low house sequence, doubles, option target (Dev). *6h*
-- [ ] **T-5.2.2** Configure the high and low house trap machines (fixed trajectories) (Dev). *2h*
-- [ ] **T-5.2.3** Set up the skeet field layout in the venue (Dev/Art). *2h*
+
+- [ ] **T-5.2.1** Implement skeet rules: 8 stations, high/low house sequence, doubles, option target (Dev). _6h_
+- [ ] **T-5.2.2** Configure the high and low house trap machines (fixed trajectories) (Dev). _2h_
+- [ ] **T-5.2.3** Set up the skeet field layout in the venue (Dev/Art). _2h_
 
 ### US-5.3: Sporting clays course `[M2]`
-- [ ] **T-5.3.1** Write a stand definition format (presentations, pairs: report, simultaneous, on-report) (Dev). *4h*
-- [ ] **T-5.3.2** Design 10 stands with varied presentations (UX). *6h*
-- [ ] **T-5.3.3** Place the course in the venue (stand structures, trap positions hidden in cover) (Art/Dev). *8h*
-- [ ] **T-5.3.4** Add the walk/teleport transition between stands (Dev). *3h*
-- [ ] **T-5.3.5** Add a stand preview: watch the pair before shooting (Dev). *2h*
+
+- [ ] **T-5.3.1** Write a stand definition format (presentations, pairs: report, simultaneous, on-report) (Dev). _4h_
+- [ ] **T-5.3.2** Design 10 stands with varied presentations (UX). _6h_
+- [ ] **T-5.3.3** Place the course in the venue (stand structures, trap positions hidden in cover) (Art/Dev). _8h_
+- [ ] **T-5.3.4** Add the walk/teleport transition between stands (Dev). _3h_
+- [ ] **T-5.3.5** Add a stand preview: watch the pair before shooting (Dev). _2h_
 
 ### US-5.4: Free practice `[M1]`
-- [ ] **T-5.4.1** Build a practice configuration UI: type, speed, angle, distance, frequency, pairs (UX/Dev). *5h*
-- [ ] **T-5.4.2** Configure trap machines live from the UI (Dev). *2h*
-- [ ] **T-5.4.3** Add unlimited ammo and an auto-reload option (Dev). *1h*
-- [ ] **T-5.4.4** Add a slow-motion time-scale toggle (Dev). *2h*
+
+- [ ] **T-5.4.1** Build a practice configuration UI: type, speed, angle, distance, frequency, pairs (UX/Dev). _5h_
+- [ ] **T-5.4.2** Configure trap machines live from the UI (Dev). _2h_
+- [ ] **T-5.4.3** Add unlimited ammo and an auto-reload option (Dev). _1h_
+- [ ] **T-5.4.4** Add a slow-motion time-scale toggle (Dev). _2h_
 
 ### US-5.5: Tutorial `[M1]`
-- [ ] **T-5.5.1** Write a tutorial step framework (objectives, prompts, completion conditions) (Dev). *5h*
-- [ ] **T-5.5.2** Write the lesson scripts: mount, pull, going-away target, crossing target with lead, doubles (UX). *4h*
-- [ ] **T-5.5.3** Build context prompt UI overlays (UX/Dev). *3h*
-- [ ] **T-5.5.4** Add skip/replay and save tutorial completion (Dev). *1h*
+
+- [ ] **T-5.5.1** Write a tutorial step framework (objectives, prompts, completion conditions) (Dev). _5h_
+- [ ] **T-5.5.2** Write the lesson scripts: mount, pull, going-away target, crossing target with lead, doubles (UX). _4h_
+- [ ] **T-5.5.3** Build context prompt UI overlays (UX/Dev). _3h_
+- [ ] **T-5.5.4** Add skip/replay and save tutorial completion (Dev). _1h_
 
 ### US-5.6: Challenge / arcade mode `[M3]`
-- [ ] **T-5.6.1** Write a wave spawner with a time limit (Dev). *4h*
-- [ ] **T-5.6.2** Add combo multipliers and bonus targets (Dev). *3h*
-- [ ] **T-5.6.3** Add an arcade HUD with timer and combo counter (UX/Dev). *2h*
+
+- [ ] **T-5.6.1** Write a wave spawner with a time limit (Dev). _4h_
+- [ ] **T-5.6.2** Add combo multipliers and bonus targets (Dev). _3h_
+- [ ] **T-5.6.3** Add an arcade HUD with timer and combo counter (UX/Dev). _2h_
 
 ### US-5.7: Local multiplayer (hot-seat) `[M3]`
-- [ ] **T-5.7.1** Build player setup UI for 2–6 names (UX/Dev). *2h*
-- [ ] **T-5.7.2** Write turn rotation logic for each discipline's rules (Dev). *4h*
-- [ ] **T-5.7.3** Build a shared scorecard UI (UX/Dev). *3h*
+
+- [ ] **T-5.7.1** Build player setup UI for 2–6 names (UX/Dev). _2h_
+- [ ] **T-5.7.2** Write turn rotation logic for each discipline's rules (Dev). _4h_
+- [ ] **T-5.7.3** Build a shared scorecard UI (UX/Dev). _3h_
 
 ### US-5.8: Online multiplayer `[Backlog]`
-- [ ] **T-5.8.1** Spike: evaluate the networking approach (WebRTC or WebSocket, authoritative server) and write an ADR (Dev). *8h*
+
+- [ ] **T-5.8.1** Spike: evaluate the networking approach (WebRTC or WebSocket, authoritative server) and write an ADR (Dev). _8h_
 
 ---
 
 ## Epic 6: Scoring, Progression & Stats
 
 ### US-6.1: Discipline-accurate scoring `[M1]`
-- [ ] **T-6.1.1** Write a `Scorecard` model (per target: result, barrel used, station) (Dev). *3h*
-- [ ] **T-6.1.2** Connect the rule engine to shot results to update the scorecard (Dev). *2h*
-- [ ] **T-6.1.3** Add referee calls ("Dead" / "Lost") as events (Dev). *1h*
+
+- [ ] **T-6.1.1** Write a `Scorecard` model (per target: result, barrel used, station) (Dev). _3h_
+- [ ] **T-6.1.2** Connect the rule engine to shot results to update the scorecard (Dev). _2h_
+- [ ] **T-6.1.3** Add referee calls ("Dead" / "Lost") as events (Dev). _1h_
 
 ### US-6.2: Personal statistics `[M2]`
-- [ ] **T-6.2.1** Write a stats aggregation service (hit % per discipline, station, target type and angle) (Dev). *4h*
-- [ ] **T-6.2.2** Track reaction time (Pull to shot) and miss tendencies (Dev). *2h*
-- [ ] **T-6.2.3** Store stats in IndexedDB (Dev). *1h*
-- [ ] **T-6.2.4** Build a stats screen with charts (UX/Dev). *6h*
+
+- [ ] **T-6.2.1** Write a stats aggregation service (hit % per discipline, station, target type and angle) (Dev). _4h_
+- [ ] **T-6.2.2** Track reaction time (Pull to shot) and miss tendencies (Dev). _2h_
+- [ ] **T-6.2.3** Store stats in IndexedDB (Dev). _1h_
+- [ ] **T-6.2.4** Build a stats screen with charts (UX/Dev). _6h_
 
 ### US-6.3: Local high scores `[M1]`
-- [ ] **T-6.3.1** Store a top 10 per discipline and venue, with date and settings (Dev). *2h*
-- [ ] **T-6.3.2** Build a high score table UI (UX/Dev). *2h*
+
+- [ ] **T-6.3.1** Store a top 10 per discipline and venue, with date and settings (Dev). _2h_
+- [ ] **T-6.3.2** Build a high score table UI (UX/Dev). _2h_
 
 ### US-6.4: Online leaderboards `[M3]`
-- [ ] **T-6.4.1** Design the leaderboard backend API (serverless function and DB) (Dev). *4h*
-- [ ] **T-6.4.2** Validate submissions on the server by replaying the seed and inputs (Dev). *10h*
-- [ ] **T-6.4.3** Build the leaderboard UI with filters (discipline, venue, week, all time) (UX/Dev). *4h*
-- [ ] **T-6.4.4** Add rate limiting and basic abuse protection (Dev). *3h*
+
+- [ ] **T-6.4.1** Design the leaderboard backend API (serverless function and DB) (Dev). _4h_
+- [ ] **T-6.4.2** Validate submissions on the server by replaying the seed and inputs (Dev). _10h_
+- [ ] **T-6.4.3** Build the leaderboard UI with filters (discipline, venue, week, all time) (UX/Dev). _4h_
+- [ ] **T-6.4.4** Add rate limiting and basic abuse protection (Dev). _3h_
 
 ### US-6.5: Achievements & unlocks `[M3]`
-- [ ] **T-6.5.1** Write an achievement definition framework driven by event bus conditions (Dev). *4h*
-- [ ] **T-6.5.2** Define the achievement list and unlock rewards (UX). *2h*
-- [ ] **T-6.5.3** Build an achievement toast notification and gallery screen (UX/Dev). *4h*
-- [ ] **T-6.5.4** Gate content (venues, guns, colors, times of day) behind unlocks (Dev). *2h*
+
+- [ ] **T-6.5.1** Write an achievement definition framework driven by event bus conditions (Dev). _4h_
+- [ ] **T-6.5.2** Define the achievement list and unlock rewards (UX). _2h_
+- [ ] **T-6.5.3** Build an achievement toast notification and gallery screen (UX/Dev). _4h_
+- [ ] **T-6.5.4** Gate content (venues, guns, colors, times of day) behind unlocks (Dev). _2h_
 
 ### US-6.6: Replay system `[M3]`
-- [ ] **T-6.6.1** Record inputs and the seed for each round (Dev). *3h*
-- [ ] **T-6.6.2** Write deterministic playback through the simulation (Dev). *6h*
-- [ ] **T-6.6.3** Add playback controls: play, pause, slow-mo, scrub (Dev). *4h*
-- [ ] **T-6.6.4** Add a free orbit camera in replays (Dev). *2h*
-- [ ] **T-6.6.5** Store replays in IndexedDB with a size cap (Dev). *1h*
+
+- [ ] **T-6.6.1** Record inputs and the seed for each round (Dev). _3h_
+- [ ] **T-6.6.2** Write deterministic playback through the simulation (Dev). _6h_
+- [ ] **T-6.6.3** Add playback controls: play, pause, slow-mo, scrub (Dev). _4h_
+- [ ] **T-6.6.4** Add a free orbit camera in replays (Dev). _2h_
+- [ ] **T-6.6.5** Store replays in IndexedDB with a size cap (Dev). _1h_
 
 ---
 
 ## Epic 7: Audio
 
 ### US-7.1: Realistic gunshot audio `[M1]`
-- [ ] **T-7.1.1** Source or record shotgun shot samples (at least 5 variations) (Audio). *4h*
-- [ ] **T-7.1.2** Source or record mechanical sounds: open, eject, load, close (Audio). *2h*
-- [ ] **T-7.1.3** Write an `AudioManager` with an `AudioListener` on the camera, mix buses and pooled sources (Dev). *4h*
-- [ ] **T-7.1.4** Add a convolution reverb with an impulse response for each venue type (Dev/Audio). *3h*
-- [ ] **T-7.1.5** Randomize pitch and volume on shot playback (Dev). *1h*
-- [ ] **T-7.1.6** Unlock the audio context on first user interaction, as browser autoplay policy requires (Dev). *1h*
+
+- [ ] **T-7.1.1** Source or record shotgun shot samples (at least 5 variations) (Audio). _4h_
+- [ ] **T-7.1.2** Source or record mechanical sounds: open, eject, load, close (Audio). _2h_
+- [ ] **T-7.1.3** Write an `AudioManager` with an `AudioListener` on the camera, mix buses and pooled sources (Dev). _4h_
+- [ ] **T-7.1.4** Add a convolution reverb with an impulse response for each venue type (Dev/Audio). _3h_
+- [ ] **T-7.1.5** Randomize pitch and volume on shot playback (Dev). _1h_
+- [ ] **T-7.1.6** Unlock the audio context on first user interaction, as browser autoplay policy requires (Dev). _1h_
 
 ### US-7.2: Spatial audio `[M1]`
-- [ ] **T-7.2.1** Add `PositionalAudio` (HRTF) for trap release, clay whoosh and breaks (Dev). *3h*
-- [ ] **T-7.2.2** Source the clay whoosh, break and trap clunk samples (Audio). *2h*
-- [ ] **T-7.2.3** Tune distance attenuation curves (Audio/Dev). *1h*
+
+- [ ] **T-7.2.1** Add `PositionalAudio` (HRTF) for trap release, clay whoosh and breaks (Dev). _3h_
+- [ ] **T-7.2.2** Source the clay whoosh, break and trap clunk samples (Audio). _2h_
+- [ ] **T-7.2.3** Tune distance attenuation curves (Audio/Dev). _1h_
 
 ### US-7.3: Ambient soundscape `[M2]`
-- [ ] **T-7.3.1** Create layered ambient loops per venue (birds, wind, distant shots) (Audio). *6h*
-- [ ] **T-7.3.2** Change the ambient mix with weather and time of day (Dev). *2h*
-- [ ] **T-7.3.3** Add rain and wind gust audio layers (Audio/Dev). *2h*
+
+- [ ] **T-7.3.1** Create layered ambient loops per venue (birds, wind, distant shots) (Audio). _6h_
+- [ ] **T-7.3.2** Change the ambient mix with weather and time of day (Dev). _2h_
+- [ ] **T-7.3.3** Add rain and wind gust audio layers (Audio/Dev). _2h_
 
 ### US-7.4: Audio settings `[M1]`
-- [ ] **T-7.4.1** Add volume sliders for each bus (Master, Effects, Ambient, UI, Voice) (Dev). *2h*
-- [ ] **T-7.4.2** Add a hearing protection toggle (low-pass filter and compressor on the effects bus) (Dev). *1h*
+
+- [ ] **T-7.4.1** Add volume sliders for each bus (Master, Effects, Ambient, UI, Voice) (Dev). _2h_
+- [ ] **T-7.4.2** Add a hearing protection toggle (low-pass filter and compressor on the effects bus) (Dev). _1h_
 
 ---
 
 ## Epic 8: UI / HUD & Menus
 
 ### US-8.1: Main menu `[M1]`
-- [ ] **T-8.1.1** Design the UI style guide: typography, colors, components (UX). *6h*
-- [ ] **T-8.1.2** Choose a UI framework (plain DOM + CSS, or a lightweight framework such as Preact/Solid) and write a component base (Dev). *3h*
-- [ ] **T-8.1.3** Build the main menu screen and navigation (UX/Dev). *4h*
-- [ ] **T-8.1.4** Add a cinematic camera flythrough behind the menu (spline path) (Dev). *3h*
+
+- [ ] **T-8.1.1** Design the UI style guide: typography, colors, components (UX). _6h_
+- [ ] **T-8.1.2** Choose a UI framework (plain DOM + CSS, or a lightweight framework such as Preact/Solid) and write a component base (Dev). _3h_
+- [ ] **T-8.1.3** Build the main menu screen and navigation (UX/Dev). _4h_
+- [ ] **T-8.1.4** Add a cinematic camera flythrough behind the menu (spline path) (Dev). _3h_
 
 ### US-8.2: Minimal, immersive HUD `[M1]`
-- [ ] **T-8.2.1** Add HUD widgets: barrels, station, target count, score, wind indicator (UX/Dev). *4h*
-- [ ] **T-8.2.2** Add a HUD visibility toggle (immersive mode) (Dev). *1h*
-- [ ] **T-8.2.3** Add an optional crosshair/bead overlay, off by default (Dev). *1h*
+
+- [ ] **T-8.2.1** Add HUD widgets: barrels, station, target count, score, wind indicator (UX/Dev). _4h_
+- [ ] **T-8.2.2** Add a HUD visibility toggle (immersive mode) (Dev). _1h_
+- [ ] **T-8.2.3** Add an optional crosshair/bead overlay, off by default (Dev). _1h_
 
 ### US-8.3: Round summary screen `[M1]`
-- [ ] **T-8.3.1** Build the summary screen: scorecard grid, hit %, high score badge (UX/Dev). *3h*
-- [ ] **T-8.3.2** Add Retry / Next / Menu actions connected to the state machine (Dev). *1h*
+
+- [ ] **T-8.3.1** Build the summary screen: scorecard grid, hit %, high score badge (UX/Dev). _3h_
+- [ ] **T-8.3.2** Add Retry / Next / Menu actions connected to the state machine (Dev). _1h_
 
 ### US-8.4: Loading screen `[M1]`
-- [ ] **T-8.4.1** Build a loading screen with a progress bar driven by `LoadingManager` (Dev). *2h*
-- [ ] **T-8.4.2** Write a rotating tips component and its content (UX/Dev). *1h*
-- [ ] **T-8.4.3** Precompile shaders (`renderer.compileAsync`) during loading to avoid hitches (Dev). *2h*
+
+- [ ] **T-8.4.1** Build a loading screen with a progress bar driven by `LoadingManager` (Dev). _2h_
+- [ ] **T-8.4.2** Write a rotating tips component and its content (UX/Dev). _1h_
+- [ ] **T-8.4.3** Precompile shaders (`renderer.compileAsync`) during loading to avoid hitches (Dev). _2h_
 
 ### US-8.5: Photo mode `[M3]`
-- [ ] **T-8.5.1** Add photo mode state: pause simulation, free camera (Dev). *3h*
-- [ ] **T-8.5.2** Add controls for FOV, DOF, exposure, filters and time of day (UX/Dev). *4h*
-- [ ] **T-8.5.3** Export a high-resolution PNG (render to an offscreen target at 2–4× resolution) (Dev). *3h*
+
+- [ ] **T-8.5.1** Add photo mode state: pause simulation, free camera (Dev). _3h_
+- [ ] **T-8.5.2** Add controls for FOV, DOF, exposure, filters and time of day (UX/Dev). _4h_
+- [ ] **T-8.5.3** Export a high-resolution PNG (render to an offscreen target at 2–4× resolution) (Dev). _3h_
 
 ### US-8.6: Pause menu `[M1]`
-- [ ] **T-8.6.1** Add pause on Esc/Start: release pointer lock and freeze the simulation (Dev). *2h*
-- [ ] **T-8.6.2** Build the pause menu UI (Resume, Settings, Restart, Quit) (UX/Dev). *2h*
-- [ ] **T-8.6.3** Pause automatically when the tab loses visibility (Dev). *1h*
+
+- [ ] **T-8.6.1** Add pause on Esc/Start: release pointer lock and freeze the simulation (Dev). _2h_
+- [ ] **T-8.6.2** Build the pause menu UI (Resume, Settings, Restart, Quit) (UX/Dev). _2h_
+- [ ] **T-8.6.3** Pause automatically when the tab loses visibility (Dev). _1h_
 
 ---
 
 ## Epic 9: Controls & Input
 
 ### US-9.1: Mouse & keyboard `[M1]`
-- [ ] **T-9.1.1** Write an `InputManager` with an action-mapping layer (actions are separate from devices) (Dev). *4h*
-- [ ] **T-9.1.2** Add Pointer Lock with `unadjustedMovement` raw input (Dev). *2h*
-- [ ] **T-9.1.3** Add sensitivity and invert-Y settings (Dev). *1h*
-- [ ] **T-9.1.4** Build a key rebinding UI and save bindings (UX/Dev). *4h*
+
+- [ ] **T-9.1.1** Write an `InputManager` with an action-mapping layer (actions are separate from devices) (Dev). _4h_
+- [ ] **T-9.1.2** Add Pointer Lock with `unadjustedMovement` raw input (Dev). _2h_
+- [ ] **T-9.1.3** Add sensitivity and invert-Y settings (Dev). _1h_
+- [ ] **T-9.1.4** Build a key rebinding UI and save bindings (UX/Dev). _4h_
 
 ### US-9.2: Gamepad support `[M2]`
-- [ ] **T-9.2.1** Add a Gamepad API adapter for the `InputManager` (Xbox/PS mappings) (Dev). *3h*
-- [ ] **T-9.2.2** Add dead zone and response curve settings (Dev). *2h*
-- [ ] **T-9.2.3** Add optional aim slowdown assist (Dev). *2h*
-- [ ] **T-9.2.4** Show button prompts that match the active device (UX/Dev). *2h*
+
+- [ ] **T-9.2.1** Add a Gamepad API adapter for the `InputManager` (Xbox/PS mappings) (Dev). _3h_
+- [ ] **T-9.2.2** Add dead zone and response curve settings (Dev). _2h_
+- [ ] **T-9.2.3** Add optional aim slowdown assist (Dev). _2h_
+- [ ] **T-9.2.4** Show button prompts that match the active device (UX/Dev). _2h_
 
 ### US-9.3: Touch controls `[M3]`
-- [ ] **T-9.3.1** Add a touch adapter: drag to aim, on-screen fire, mount and pull buttons (Dev). *4h*
-- [ ] **T-9.3.2** Add gyroscope aiming (DeviceOrientation, with the iOS permission flow) (Dev). *3h*
-- [ ] **T-9.3.3** Build a responsive mobile UI layout (UX/Dev). *4h*
+
+- [ ] **T-9.3.1** Add a touch adapter: drag to aim, on-screen fire, mount and pull buttons (Dev). _4h_
+- [ ] **T-9.3.2** Add gyroscope aiming (DeviceOrientation, with the iOS permission flow) (Dev). _3h_
+- [ ] **T-9.3.3** Build a responsive mobile UI layout (UX/Dev). _4h_
 
 ### US-9.4: VR support (WebXR) `[Backlog]`
-- [ ] **T-9.4.1** Spike: build a WebXR prototype using the camera rig abstraction (T-12.2.8) and write an ADR (Dev). *8h*
+
+- [ ] **T-9.4.1** Spike: build a WebXR prototype using the camera rig abstraction (T-12.2.8) and write an ADR (Dev). _8h_
 
 ---
 
 ## Epic 10: Performance & Graphics Settings
 
 ### US-10.1: Graphics quality presets `[M1]`
-- [ ] **T-10.1.1** Define preset values (Low, Medium, High, Ultra) for every graphics setting (Dev). *3h*
-- [ ] **T-10.1.2** Add GPU tier detection (`detect-gpu`) to choose a preset on first launch (Dev). *2h*
-- [ ] **T-10.1.3** Build the graphics settings UI with individual overrides (UX/Dev). *4h*
-- [ ] **T-10.1.4** Apply settings at runtime without a reload where possible (Dev). *4h*
+
+- [ ] **T-10.1.1** Define preset values (Low, Medium, High, Ultra) for every graphics setting (Dev). _3h_
+- [ ] **T-10.1.2** Add GPU tier detection (`detect-gpu`) to choose a preset on first launch (Dev). _2h_
+- [ ] **T-10.1.3** Build the graphics settings UI with individual overrides (UX/Dev). _4h_
+- [ ] **T-10.1.4** Apply settings at runtime without a reload where possible (Dev). _4h_
 
 ### US-10.2: Target frame rate `[M1]`
-- [ ] **T-10.2.1** Set up the reference hardware test matrix (RTX 3060, Iris Xe, Apple M1) (QA). *2h*
-- [ ] **T-10.2.2** Profile on the reference hardware and record frame time breakdowns (Dev/QA). *6h*
-- [ ] **T-10.2.3** Remove GC spikes: no per-frame allocations, reuse vectors and matrices (Dev). *4h*
-- [ ] **T-10.2.4** Measure input latency and keep it under 50 ms (Dev/QA). *3h*
-- [ ] **T-10.2.5** Optimization pass to meet budgets on all presets (Dev). *12h*
+
+- [ ] **T-10.2.1** Set up the reference hardware test matrix (RTX 3060, Iris Xe, Apple M1) (QA). _2h_
+- [ ] **T-10.2.2** Profile on the reference hardware and record frame time breakdowns (Dev/QA). _6h_
+- [ ] **T-10.2.3** Remove GC spikes: no per-frame allocations, reuse vectors and matrices (Dev). _4h_
+- [ ] **T-10.2.4** Measure input latency and keep it under 50 ms (Dev/QA). _3h_
+- [ ] **T-10.2.5** Optimization pass to meet budgets on all presets (Dev). _12h_
 
 ### US-10.3: Dynamic resolution `[M2]`
-- [ ] **T-10.3.1** Write a frame-time monitor with a moving average (Dev). *1h*
-- [ ] **T-10.3.2** Add render-scale adjustment between 50% and 100% with hysteresis (Dev). *3h*
-- [ ] **T-10.3.3** Add an upscale and sharpening pass (FSR-like or CAS) (Dev). *4h*
+
+- [ ] **T-10.3.1** Write a frame-time monitor with a moving average (Dev). _1h_
+- [ ] **T-10.3.2** Add render-scale adjustment between 50% and 100% with hysteresis (Dev). _3h_
+- [ ] **T-10.3.3** Add an upscale and sharpening pass (FSR-like or CAS) (Dev). _4h_
 
 ### US-10.4: Fast loading & asset streaming `[M1]`
-- [ ] **T-10.4.1** Split the code: lazy-load modes, editor/debug tools and venue modules (Dev). *3h*
-- [ ] **T-10.4.2** Preload a menu-only asset subset, then stream the venue in the background (Dev). *4h*
-- [ ] **T-10.4.3** Add a Service Worker asset cache (Workbox) (Dev). *3h*
-- [ ] **T-10.4.4** Measure time to interactive on a throttled 50 Mbps connection and keep it under 5 s (QA). *1h*
+
+- [ ] **T-10.4.1** Split the code: lazy-load modes, editor/debug tools and venue modules (Dev). _3h_
+- [ ] **T-10.4.2** Preload a menu-only asset subset, then stream the venue in the background (Dev). _4h_
+- [ ] **T-10.4.3** Add a Service Worker asset cache (Workbox) (Dev). _3h_
+- [ ] **T-10.4.4** Measure time to interactive on a throttled 50 Mbps connection and keep it under 5 s (QA). _1h_
 
 ### US-10.5: Rendering optimizations `[M1]`
-- [ ] **T-10.5.1** Audit instancing/`BatchedMesh` use for props, vegetation and debris (Dev). *4h*
-- [ ] **T-10.5.2** Add a LOD system for structures (`THREE.LOD`) with per-preset bias (Dev). *3h*
-- [ ] **T-10.5.3** Limit shadow casters by distance and use a static shadow cache where possible (Dev). *4h*
-- [ ] **T-10.5.4** Build texture atlases and material merging for small props (Art/Dev). *4h*
-- [ ] **T-10.5.5** Add the WebGPU renderer path with a WebGL2 fallback, and verify that shaders/TSL work on both (Dev). *12h*
-- [ ] **T-10.5.6** Show the budget (draw calls under 500, triangles under 3M) in the debug overlay, with warnings (Dev). *1h*
+
+- [ ] **T-10.5.1** Audit instancing/`BatchedMesh` use for props, vegetation and debris (Dev). _4h_
+- [ ] **T-10.5.2** Add a LOD system for structures (`THREE.LOD`) with per-preset bias (Dev). _3h_
+- [ ] **T-10.5.3** Limit shadow casters by distance and use a static shadow cache where possible (Dev). _4h_
+- [ ] **T-10.5.4** Build texture atlases and material merging for small props (Art/Dev). _4h_
+- [ ] **T-10.5.5** Add the WebGPU renderer path with a WebGL2 fallback, and verify that shaders/TSL work on both (Dev). _12h_
+- [ ] **T-10.5.6** Show the budget (draw calls under 500, triangles under 3M) in the debug overlay, with warnings (Dev). _1h_
 
 ---
 
 ## Epic 11: Accessibility
 
 ### US-11.1: Colorblind-friendly targets `[M2]`
-- [ ] **T-11.1.1** Add a clay color picker setting (Dev). *1h*
-- [ ] **T-11.1.2** Add an optional high-contrast target outline (Dev). *3h*
-- [ ] **T-11.1.3** Add colorblind-safe UI palette presets (UX/Dev). *2h*
+
+- [ ] **T-11.1.1** Add a clay color picker setting (Dev). _1h_
+- [ ] **T-11.1.2** Add an optional high-contrast target outline (Dev). _3h_
+- [ ] **T-11.1.3** Add colorblind-safe UI palette presets (UX/Dev). _2h_
 
 ### US-11.2: Reduced motion & recoil `[M2]`
-- [ ] **T-11.2.1** Add separate sliders for camera shake, recoil, motion blur and head bob (Dev). *2h*
-- [ ] **T-11.2.2** Respect `prefers-reduced-motion` for the defaults (Dev). *1h*
+
+- [ ] **T-11.2.1** Add separate sliders for camera shake, recoil, motion blur and head bob (Dev). _2h_
+- [ ] **T-11.2.2** Respect `prefers-reduced-motion` for the defaults (Dev). _1h_
 
 ### US-11.3: Difficulty & assist options `[M2]`
-- [ ] **T-11.3.1** Add assists: clay speed multiplier, hitbox scale, lead indicator (Dev). *4h*
-- [ ] **T-11.3.2** Tag scores made with assists and exclude them from leaderboards (Dev). *1h*
+
+- [ ] **T-11.3.1** Add assists: clay speed multiplier, hitbox scale, lead indicator (Dev). _4h_
+- [ ] **T-11.3.2** Tag scores made with assists and exclude them from leaderboards (Dev). _1h_
 
 ### US-11.4: Subtitles & visual sound cues `[M2]`
-- [ ] **T-11.4.1** Add a subtitle system for referee calls (Dev). *2h*
-- [ ] **T-11.4.2** Add a visual indicator for launch direction (UX/Dev). *2h*
+
+- [ ] **T-11.4.1** Add a subtitle system for referee calls (Dev). _2h_
+- [ ] **T-11.4.2** Add a visual indicator for launch direction (UX/Dev). _2h_
 
 ### US-11.5: Scalable UI `[M2]`
-- [ ] **T-11.5.1** Add a UI scale setting from 75% to 200% (CSS rem-based) (Dev). *2h*
-- [ ] **T-11.5.2** Audit menus for WCAG AA contrast and fix failures (UX/QA). *2h*
+
+- [ ] **T-11.5.1** Add a UI scale setting from 75% to 200% (CSS rem-based) (Dev). _2h_
+- [ ] **T-11.5.2** Audit menus for WCAG AA contrast and fix failures (UX/QA). _2h_
 
 ---
 
 ## Summary
 
-| Epic | Stories | Tasks | Est. hours |
-|---|---:|---:|---:|
-| 1: Photorealistic Environment | 7 | 47 | ~357 |
-| 2: Lighting, Atmosphere & Weather | 5 | 31 | ~106 |
-| 3: Shotgun & Shooting Mechanics | 7 | 30 | ~164 |
-| 4: Clay Targets & Physics | 6 | 25 | ~86 |
-| 5: Game Modes & Disciplines | 8 | 28 | ~100 |
-| 6: Scoring, Progression & Stats | 6 | 22 | ~72 |
-| 7: Audio | 4 | 14 | ~34 |
-| 8: UI / HUD & Menus | 6 | 18 | ~46 |
-| 9: Controls & Input | 4 | 12 | ~39 |
-| 10: Performance & Graphics Settings | 5 | 22 | ~87 |
-| 11: Accessibility | 5 | 11 | ~22 |
-| 12: Technical Foundation & Tooling | 7 | 40 | ~117 |
-| **Total** | **70** | **300** | **~1,230** |
+| Epic                                | Stories |   Tasks | Est. hours |
+| ----------------------------------- | ------: | ------: | ---------: |
+| 1: Photorealistic Environment       |       7 |      47 |       ~357 |
+| 2: Lighting, Atmosphere & Weather   |       5 |      31 |       ~106 |
+| 3: Shotgun & Shooting Mechanics     |       7 |      30 |       ~164 |
+| 4: Clay Targets & Physics           |       6 |      25 |        ~86 |
+| 5: Game Modes & Disciplines         |       8 |      28 |       ~100 |
+| 6: Scoring, Progression & Stats     |       6 |      22 |        ~72 |
+| 7: Audio                            |       4 |      14 |        ~34 |
+| 8: UI / HUD & Menus                 |       6 |      18 |        ~46 |
+| 9: Controls & Input                 |       4 |      12 |        ~39 |
+| 10: Performance & Graphics Settings |       5 |      22 |        ~87 |
+| 11: Accessibility                   |       5 |      11 |        ~22 |
+| 12: Technical Foundation & Tooling  |       7 |      40 |       ~117 |
+| **Total**                           |  **70** | **300** | **~1,230** |
 
 > Hour estimates are rough ideal-time sizes for planning. Re-estimate during sprint planning.

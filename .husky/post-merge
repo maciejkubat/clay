@@ -1,0 +1,3 @@
+# Husky overrides core.hooksPath, so Git LFS hooks must be chained here
+command -v git-lfs >/dev/null 2>&1 || { echo >&2 "This repo uses Git LFS (see .gitattributes) but git-lfs is not installed: https://git-lfs.com"; exit 2; }
+git lfs post-merge "$@"

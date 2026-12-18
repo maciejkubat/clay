@@ -1,0 +1,86 @@
+# Clay Shooting 3D
+
+A photorealistic 3D clay pigeon shooting game for the browser, built with [three.js](https://threejs.org).
+
+- Product backlog: [`docs/user-stories.md`](docs/user-stories.md)
+- Task breakdown and progress: [`docs/tasks.md`](docs/tasks.md)
+
+## Requirements
+
+- **Node.js** 22.22.1 or newer (`node -v`)
+- **Git LFS** for binary assets (models, textures, audio): <https://git-lfs.com>
+
+## Getting started
+
+```bash
+git lfs install          # once per machine
+git clone https://github.com/maciejkubat/clay.git
+cd clay
+npm install              # also installs Git hooks (Husky)
+npm run dev              # http://localhost:5173
+```
+
+## Scripts
+
+| Command             | Description                                                    |
+| ------------------- | -------------------------------------------------------------- |
+| `npm run dev`       | Start the Vite dev server with HMR                             |
+| `npm run build`     | Type-check and build for production into `dist/`               |
+| `npm run preview`   | Serve the production build locally                             |
+| `npm run analyze`   | Production build plus bundle size report at `dist/stats.html`  |
+| `npm run typecheck` | Run the TypeScript compiler without emitting files             |
+| `npm run lint`      | Lint with ESLint (`lint:fix` to auto-fix)                      |
+| `npm run format`    | Format all files with Prettier (`format:check` to verify only) |
+
+A pre-commit hook runs ESLint and Prettier on staged files (lint-staged).
+
+## Project structure
+
+```
+public/assets/      Static game assets (glTF, KTX2, HDRI, audio), stored in Git LFS
+src/
+  core/             Engine, game loop, state machine, events, config
+  rendering/        Renderer setup, post-processing, materials, shaders
+  environment/      Terrain, vegetation, sky, weather, venues
+  gameplay/         Shotgun, disciplines, scoring, game modes
+  physics/          Clay flight, ballistics, fragments
+  audio/            Audio manager, spatial audio, ambience
+  ui/               Menus, HUD, settings screens
+  main.ts           Entry point
+docs/               User stories, tasks, guidelines
+```
+
+### Import aliases
+
+Use aliases instead of long relative paths. They are defined in both `tsconfig.json` and `vite.config.ts`, so keep the two in sync.
+
+```ts
+import { config } from '@core/config';
+```
+
+Available: `@/`, `@core/`, `@rendering/`, `@environment/`, `@gameplay/`, `@physics/`, `@audio/`, `@ui/`.
+
+## Configuration
+
+Build-time settings are read from Vite env variables (only `VITE_*` reach client code) and exposed via `src/core/config.ts`:
+
+| Variable               | Default                     | Description                                |
+| ---------------------- | --------------------------- | ------------------------------------------ |
+| `VITE_DEBUG`           | `true` in dev, else `false` | Debug logging, overlays and dev-only tools |
+| `VITE_MAX_PIXEL_RATIO` | `2`                         | Upper bound for the renderer pixel ratio   |
+| `VITE_ASSET_BASE_URL`  | `<base>/assets/`            | Asset root (local folder or CDN)           |
+
+To override locally, create `.env.local` (git-ignored), for example:
+
+```ini
+VITE_DEBUG=true
+VITE_MAX_PIXEL_RATIO=1.5
+```
+
+Never put secrets in env files. Everything in `VITE_*` ends up in the public bundle.
+
+## Tech stack
+
+- three.js r187 (pinned), TypeScript 6 (strict), Vite 8
+- ESLint 10 (typescript-eslint, type-aware rules) and Prettier 3
+- Husky and lint-staged for Git hooks, Git LFS for assets
