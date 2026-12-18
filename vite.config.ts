@@ -1,4 +1,4 @@
-import { defineConfig } from 'vite';
+import { defineConfig } from 'vitest/config';
 import { fileURLToPath, URL } from 'node:url';
 import { visualizer } from 'rollup-plugin-visualizer';
 
@@ -27,6 +27,16 @@ export default defineConfig(({ mode }) => ({
     // three.js alone is ~700 kB minified; warn only on unexpectedly large chunks
     chunkSizeWarningLimit: 1000,
     reportCompressedSize: true,
+  },
+  test: {
+    include: ['src/**/*.test.ts'],
+    environment: 'node',
+    coverage: {
+      provider: 'v8',
+      include: ['src/**/*.ts'],
+      exclude: ['src/**/*.test.ts', 'src/main.ts', 'src/vite-env.d.ts'],
+      reporter: ['text', 'html'],
+    },
   },
   plugins: [
     mode === 'analyze' &&

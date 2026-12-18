@@ -1,0 +1,148 @@
+import { Scene, WebGLRenderer } from 'three';
+import { CameraRig, type CameraRigOptions } from '@rendering/CameraRig';
+import { config } from './config';
+import { EventBus } from './EventBus';
+import type { GameEvents } from './events';
+import { GameLoop, type GameLoopOptions } from './GameLoop';
+import { Random } from './Random';
+import { SystemRegistry } from './SystemRegistry';
+import { World } from './World';
+
+export interface EngineOptions {
+  /** Element the canvas is appended to. The canvas fills it and follows its size. */
+  container: HTMLElement;
+  /** Seed for `engine.rng`. Random when omitted. */
+  seed?: number;
+  /** Upper bound for the renderer pixel ratio. Default from config (VITE_MAX_PIXEL_RATIO). */
+  maxPixelRatio?: number;
+  loop?: GameLoopOptions;
+  camera?: CameraRigOptions;
+}
+
+/**
+ * Owns the renderer, scene, camera rig, game loop and the shared services every system uses
+ * (systems, world, events, rng). Game-specific flow (states, modes) lives outside, in `Game`.
+ *
+ * Frame order: fixed steps (systems.fixedUpdate) -> systems.update -> render.
+ */
+export class Engine {
+  readonly container: HTMLElement;
+  readonly renderer: WebGLRenderer;
+  readonly scene = new Scene();
+  readonly rig: CameraRig;
+  readonly loop: GameLoop;
+  readonly systems = new SystemRegistry<Engine>();
+  readonly world = new World();
+  readonly events = new EventBus<GameEvents>();
+  readonly rng: Random;
+
+  private maxPixelRatio: number;
+  private running = false;
+  private disposed = false;
+  private readonly resizeObserver: ResizeObserver;
+  private dprQuery: MediaQueryList | undefined;
+
+  constructor(options: EngineOptions) {
+    this.container = options.container;
+    this.maxPixelRatio = options.maxPixelRatio ?? config.maxPixelRatio;
+    this.rng = new Random(options.seed);
+
+    // Renderer settings for color/tone mapping/shadows are configured in US-2.1 (T-2.1.1).
+    // WebGPU with WebGL2 fallback comes in US-10.5 (T-10.5.5).
+    this.renderer = new WebGLRenderer({
+      antialias: true,
+      powerPreference: 'high-performance',
+      stencil: false,
+    });
+    this.renderer.domElement.tabIndex = 0; // focusable, for keyboard input and pointer lock
+    this.container.appendChild(this.renderer.domElement);
+
+    this.rig = new CameraRig(options.camera);
+    this.scene.add(this.rig.root);
+
+    this.loop = new GameLoop(
+      {
+        fixedUpdate: (dt) => this.systems.fixedUpdate(dt),
+        update: (dt, alpha) => this.systems.update(dt, alpha),
+        render: () => this.renderer.render(this.scene, this.rig.activeCamera),
+      },
+      options.loop,
+    );
+
+    this.resizeObserver = new ResizeObserver(() => this.resize());
+    this.resizeObserver.observe(this.container);
+    this.watchPixelRatio();
+    document.addEventListener('visibilitychange', this.onVisibilityChange);
+
+    this.resize();
+  }
+
+  get isRunning(): boolean {
+    return this.running;
+  }
+
+  /** Initializes all registered systems, then starts the frame loop. */
+  async start(): Promise<void> {
+    if (this.disposed) throw new Error('Engine has been disposed');
+    if (this.running) return;
+    if (!this.systems.initialized) await this.systems.init(this);
+    this.running = true;
+    this.loop.resetTiming();
+    // setAnimationLoop (not requestAnimationFrame) so WebXR sessions drive frames too
+    this.renderer.setAnimationLoop((time) => this.loop.tick(time));
+  }
+
+  stop(): void {
+    this.running = false;
+    this.renderer.setAnimationLoop(null);
+  }
+
+  setMaxPixelRatio(value: number): void {
+    this.maxPixelRatio = value;
+    this.resize();
+  }
+
+  resize(): void {
+    const width = Math.max(1, this.container.clientWidth);
+    const height = Math.max(1, this.container.clientHeight);
+    const pixelRatio = Math.min(window.devicePixelRatio || 1, this.maxPixelRatio);
+
+    this.renderer.setPixelRatio(pixelRatio);
+    this.renderer.setSize(width, height, false); // CSS size is handled by the stylesheet
+    this.rig.setAspect(width / height);
+    this.events.emit('engine:resize', { width, height, pixelRatio });
+  }
+
+  dispose(): void {
+    if (this.disposed) return;
+    this.stop();
+    this.disposed = true;
+    this.systems.dispose();
+    this.world.clear();
+    this.resizeObserver.disconnect();
+    this.dprQuery?.removeEventListener('change', this.onPixelRatioChange);
+    document.removeEventListener('visibilitychange', this.onVisibilityChange);
+    this.renderer.dispose();
+    this.renderer.domElement.remove();
+    this.events.clear();
+  }
+
+  // ResizeObserver doesn't fire when the window moves to a monitor with a different DPR
+  private watchPixelRatio(): void {
+    this.dprQuery?.removeEventListener('change', this.onPixelRatioChange);
+    this.dprQuery = window.matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`);
+    this.dprQuery.addEventListener('change', this.onPixelRatioChange);
+  }
+
+  private readonly onPixelRatioChange = (): void => {
+    this.watchPixelRatio();
+    this.resize();
+  };
+
+  private readonly onVisibilityChange = (): void => {
+    const hidden = document.hidden;
+    // Avoid one huge frame delta after the tab was in the background
+    if (!hidden) this.loop.resetTiming();
+    this.events.emit('engine:visibility', { hidden });
+  };
+}

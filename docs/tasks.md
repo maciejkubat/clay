@@ -42,16 +42,24 @@ _This epic comes first because every other epic depends on it._
 - [x] **T-12.1.5** Add environment config (dev/prod flags, `import.meta.env`) and a build script that reports bundle size (Dev). _1h_
   - `src/core/config.ts` gives typed config (`VITE_DEBUG`, `VITE_MAX_PIXEL_RATIO`, `VITE_ASSET_BASE_URL`, `__APP_VERSION__`) with defaults in code. Overrides go in `.env.local`. `npm run analyze` writes a treemap to `dist/stats.html`, and every build prints gzip sizes.
 
-### US-12.2: Game architecture `[M1]`
+### US-12.2: Game architecture `[M1]` ✅ Done (2026-12-18)
 
-- [ ] **T-12.2.1** Write the `Engine` bootstrap: renderer, scene, camera, resize handling and devicePixelRatio cap (Dev). _4h_
-- [ ] **T-12.2.2** Write the game loop with a fixed-timestep simulation (120 Hz), a variable-rate render loop and an interpolation alpha (Dev). _4h_
-- [ ] **T-12.2.3** Write the game state machine (Boot, Menu, Loading, Playing, Paused, Summary) with enter/exit hooks (Dev). _4h_
-- [ ] **T-12.2.4** Write a typed event bus (`EventBus<Events>`) for decoupled systems (Dev). _2h_
-- [ ] **T-12.2.5** Write the system/component registry (ECS-lite), with an update order and lifecycle (Dev). _6h_
-- [ ] **T-12.2.6** Write an object pool utility for clays, fragments, particles and shells (Dev). _3h_
-- [ ] **T-12.2.7** Write a seeded RNG service (for example mulberry32), used by all gameplay randomness so replays are deterministic (Dev). _2h_
-- [ ] **T-12.2.8** Write a camera rig abstraction (player head, weapon camera, spectator) that leaves room for later WebXR support (Dev). _3h_
+- [x] **T-12.2.1** Write the `Engine` bootstrap: renderer, scene, camera, resize handling and devicePixelRatio cap (Dev). _4h_
+  - `src/core/Engine.ts` owns the WebGLRenderer, scene, camera rig, loop and the shared services (`systems`, `world`, `events`, `rng`). It resizes through a `ResizeObserver` on the container and re-checks the pixel ratio when the window moves to another monitor (matchMedia). The pixel ratio is capped by `maxPixelRatio`. `start()`, `stop()` and `dispose()` handle the lifecycle, and the frame loop runs through `renderer.setAnimationLoop` so WebXR works later. `src/core/Game.ts` combines the engine with the state machine. `main.ts` disposes the game on Vite hot reload, and in dev builds exposes it as `window.clay`. No unit tests yet, because it needs WebGL (planned for T-12.5.6). Smoke-tested in headless Chrome.
+- [x] **T-12.2.2** Write the game loop with a fixed-timestep simulation (120 Hz), a variable-rate render loop and an interpolation alpha (Dev). _4h_
+  - `src/core/GameLoop.ts` uses the accumulator pattern. It clamps long frames (0.25 s) and caps sub-steps (8) to avoid a spiral of death. `paused` freezes the simulation while rendering continues. `timeScale` gives slow motion and changes the step count, not the step size, so it stays deterministic. A float epsilon gives exactly one step per frame on 120 Hz displays. `src/core/Interpolation.ts` (`InterpolatedTransform`) blends the previous and current pose using alpha.
+- [x] **T-12.2.3** Write the game state machine (Boot, Menu, Loading, Playing, Paused, Summary) with enter/exit hooks (Dev). _4h_
+  - `src/core/StateMachine.ts` is a generic machine with a typed payload per state, an explicit transition table (invalid transitions throw) and transitions queued from inside hooks. `src/core/GameState.ts` defines the game states, the `LoadRequest` payload and the transition table. Paused sets `loop.paused`, and Boot goes straight to Menu. The other states are placeholders for later stories.
+- [x] **T-12.2.4** Write a typed event bus (`EventBus<Events>`) for decoupled systems (Dev). _2h_
+  - `src/core/EventBus.ts` provides `on`, `once`, `off` and `emit`, with payloads optional for `void` events. Each emit runs on a snapshot of its listeners. Global events are listed in `src/core/events.ts` (`engine:resize`, `engine:visibility`, `state:change`).
+- [x] **T-12.2.5** Write the system/component registry (ECS-lite), with an update order and lifecycle (Dev). _6h_
+  - `src/core/SystemRegistry.ts`: systems have `init` (async, awaited in order), `fixedUpdate`, `update` and `dispose` (reverse order). They are sorted by `order` (stable for ties) using `SystemOrder` bands, and can be enabled or disabled. `src/core/World.ts`: entities, typed components through `defineComponent<T>()`, and allocation-free `each()` queries.
+- [x] **T-12.2.6** Write an object pool utility for clays, fragments, particles and shells (Dev). _3h_
+  - `src/core/ObjectPool.ts` supports prewarm, `maxSize` (`acquire()` returns `undefined` when the pool is full), reset on release, O(1) swap-remove, and allocation-free `forEachActive` that can safely release the current item.
+- [x] **T-12.2.7** Write a seeded RNG service (for example mulberry32), used by all gameplay randomness so replays are deterministic (Dev). _2h_
+  - `src/core/Random.ts` provides `next`, `range`, `int`, `chance`, `sign`, `pick`, `gaussian` and `shuffle`. It supports `getState`/`setState` for replays and `fork()` for an independent generator per subsystem. A reference-output test guards against algorithm changes.
+- [x] **T-12.2.8** Write a camera rig abstraction (player head, weapon camera, spectator) that leaves room for later WebXR support (Dev). _3h_
+  - `src/rendering/CameraRig.ts` uses a hierarchy of root (station), head (eye height plus yaw/pitch, pitch clamped to ±89°), player camera and weapon camera (own FOV, Weapon layer). A separate spectator camera starts at the player's view. `setXRMode()` hands the head pose to the headset. Layer ids are in `src/rendering/RenderLayer.ts` (World, Weapon, Debug).
 
 ### US-12.3: Asset pipeline `[M1]`
 
@@ -73,7 +81,8 @@ _This epic comes first because every other epic depends on it._
 
 ### US-12.5: Automated testing `[M2]`
 
-- [ ] **T-12.5.1** Set up Vitest with coverage reporting (Dev). _2h_
+- [x] **T-12.5.1** Set up Vitest with coverage reporting (Dev). _2h_
+  - Done early, together with US-12.2 (2026-12-18): Vitest 5 plus `@vitest/coverage-v8`, config in `vite.config.ts`. Scripts: `npm test`, `npm run test:watch`, `npm run coverage` (text and HTML in `coverage/`). There are 57 unit tests for the core modules.
 - [ ] **T-12.5.2** Write unit tests for ballistics and shot patterns (Dev). _4h_
 - [ ] **T-12.5.3** Write unit tests for clay flight physics, using deterministic golden trajectories (Dev). _4h_
 - [ ] **T-12.5.4** Write unit tests for scoring rules per discipline (Dev). _4h_

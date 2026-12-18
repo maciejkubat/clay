@@ -28,6 +28,8 @@ npm run dev              # http://localhost:5173
 | `npm run build`     | Type-check and build for production into `dist/`               |
 | `npm run preview`   | Serve the production build locally                             |
 | `npm run analyze`   | Production build plus bundle size report at `dist/stats.html`  |
+| `npm test`          | Run unit tests once (`test:watch` for watch mode)              |
+| `npm run coverage`  | Unit tests with coverage report in `coverage/`                 |
 | `npm run typecheck` | Run the TypeScript compiler without emitting files             |
 | `npm run lint`      | Lint with ESLint (`lint:fix` to auto-fix)                      |
 | `npm run format`    | Format all files with Prettier (`format:check` to verify only) |
@@ -82,5 +84,6 @@ Never put secrets in env files. Everything in `VITE_*` ends up in the public bun
 ## Tech stack
 
 - three.js r187 (pinned), TypeScript 6 (strict), Vite 8
+- Vitest 5 for unit tests
 - ESLint 10 (typescript-eslint, type-aware rules) and Prettier 3
 - Husky and lint-staged for Git hooks, Git LFS for assets

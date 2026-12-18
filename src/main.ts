@@ -1,30 +1,25 @@
-import { WebGLRenderer, Scene, PerspectiveCamera, Color, REVISION } from 'three';
+import { Color, REVISION } from 'three';
 import { config } from '@core/config';
+import { Game } from '@core/Game';
 import './style.css';
 
-// Temporary bootstrap that proves the toolchain works end to end.
-// It is replaced by the Engine in US-12.2 (T-12.2.1).
 const container = document.querySelector<HTMLDivElement>('#app');
 if (!container) throw new Error('#app container not found');
 
-const renderer = new WebGLRenderer({ antialias: true });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, config.maxPixelRatio));
-renderer.setSize(window.innerWidth, window.innerHeight);
-container.appendChild(renderer.domElement);
+const game = new Game({ container });
 
-const scene = new Scene();
-scene.background = new Color(0x87a9c9);
-
-const camera = new PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.1, 5000);
-
-window.addEventListener('resize', () => {
-  camera.aspect = window.innerWidth / window.innerHeight;
-  camera.updateProjectionMatrix();
-  renderer.setSize(window.innerWidth, window.innerHeight);
-});
-
-renderer.setAnimationLoop(() => renderer.render(scene, camera));
+// Placeholder sky until the environment is built (US-1.4)
+game.engine.scene.background = new Color(0x87a9c9);
 
 if (config.debug) {
   console.info(`[clay] v${config.version} (${config.mode}), three r${REVISION}`);
+  // Handy for poking at the running game from the browser console
+  (window as unknown as { clay: Game }).clay = game;
 }
+
+game.start().catch((error: unknown) => {
+  console.error('[clay] failed to start', error);
+});
+
+// Clean up GPU resources on Vite hot reload instead of stacking renderers
+import.meta.hot?.dispose(() => game.dispose());
