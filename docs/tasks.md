@@ -554,12 +554,55 @@ _This epic comes first because every other epic depends on it._
 
 ## Epic 9: Controls & Input
 
-### US-9.1: Mouse & keyboard `[M1]`
+### US-9.1: Mouse & keyboard `[M1]` ✅ Done (2026-12-18)
 
-- [ ] **T-9.1.1** Write an `InputManager` with an action-mapping layer (actions are separate from devices) (Dev). _4h_
-- [ ] **T-9.1.2** Add Pointer Lock with `unadjustedMovement` raw input (Dev). _2h_
-- [ ] **T-9.1.3** Add sensitivity and invert-Y settings (Dev). _1h_
-- [ ] **T-9.1.4** Build a key rebinding UI and save bindings (UX/Dev). _4h_
+- [x] **T-9.1.1** Write an `InputManager` with an action-mapping layer (actions are separate from devices) (Dev). _4h_
+  - `src/core/input/`:
+    - **Actions:** `actions.ts` defines fire, mount, pull, reload, pause and toggleHud, each with a label and default bindings.
+    - **Bindings** are short strings (`Key:<code>` using the physical `KeyboardEvent.code`, `Mouse:0-4`, `Wheel:up|down`), with two slots per action.
+    - **`InputState`** has no DOM dependency. Adapters call `press`/`release`/`impulse`/`addLook`, and gameplay asks `isDown`, `wasPressed`, `wasReleased` and `look`.
+    - **Per-frame latching:** presses become visible at the start of a frame and stay visible for every fixed step in it, so a tap between two frames is never missed. For this, the engine got a new `beginFrame` hook (`GameLoop` → `SystemRegistry` → systems) that runs before the fixed steps.
+    - **`domInput.ts`** handles keyboard events any time, except while typing in a field or with Ctrl/Meta held, so Ctrl+R still reloads. Mouse buttons, wheel and movement count only while the pointer is locked, so UI clicks never fire. It prevents defaults only for bound inputs (Space no longer scrolls), and it releases everything on blur, tab hide or lock loss, so no keys get stuck.
+    - **`InputManager`** (`game.input`, system order Input) ties these together. It adds an `input:bindings` event, `input:pointerlock`, and a debug **Input** folder showing lock, raw input, look deltas and held actions.
+    - Key names follow the player's layout through the Keyboard Map API (W shows as Z on AZERTY) where available (Chromium).
+- [x] **T-9.1.2** Add Pointer Lock with `unadjustedMovement` raw input (Dev). _2h_
+  - `PointerLock.ts`:
+    - **Raw input:** it asks for `{ unadjustedMovement: true }` and falls back to a normal lock on `NotSupportedError` (e.g. macOS, Firefox).
+    - **Browser differences:** it also handles browsers whose `requestPointerLock()` returns no promise.
+    - **Reporting:** `rawInput` says whether the current lock is really raw.
+    - **Locking and releasing:** clicking the canvas locks the pointer, but not while a panel is open, in the debug spectator camera, or in VR. Esc releases it (a browser rule).
+    - **Spike filter:** it skips the first movement event after locking, which can carry the whole cursor travel, and drops deltas above 600 counts unless raw input is active.
+    - **New setting:** `controls.rawInput` (default on); it applies the next time the mouse is captured.
+    - **e2e test in real Chrome:** a click locks the pointer, mouse movement turns the camera the right way, and releasing the lock is reported.
+- [x] **T-9.1.3** Add sensitivity and invert-Y settings (Dev). _1h_
+  - **`PlayerLook`** (`src/gameplay/`, system order Camera) applies `input.state.look` to the camera rig through the pure function `applyLook()`:
+    - Mouse right turns right, and mouse forward looks up (down with `invertY`).
+    - It uses `controls.mouseSensitivity`, or `controls.mountedSensitivity` while `mount` is held (US-3.2 will replace that with the real gun-mount state).
+    - It leaves the spectator camera and VR alone.
+  - **Base rate:** `LOOK_RADIANS_PER_COUNT` = 0.0012 rad (0.069°) per count. That is a 360° turn in about 8 cm at 1600 DPI and sensitivity 1, quick enough to swing onto a crossing target and fine enough to track it.
+  - The settings already existed in the schema (US-12.7) and are now used, editable in the Controls panel.
+- [x] **T-9.1.4** Build a key rebinding UI and save bindings (UX/Dev). _4h_
+  - **`ControlsPanel`** (`src/ui/`) is an accessible native `<dialog>` (modal, focus kept inside, `aria-live` status). It has sliders for both sensitivities, checkboxes for invert-Y and raw input, and a primary and a secondary slot per action.
+  - **Capturing a binding:** click a slot, then press a key, click the slot with any mouse button, or turn the wheel over it.
+    - Esc cancels the capture, and the next Esc closes the panel. Chrome can ignore the Esc that follows a cancelled close request, so the panel handles Esc itself.
+    - Delete or Backspace clears the slot.
+    - Reserved keys (Esc, Tab, Backquote for the debug panel, F1–F12, OS keys) are refused with a message.
+  - **Conflicts:** a binding used by another action moves to the new one, and the panel says "Space moved from 'Call Pull!' to 'Reload'". Re-assigning an action's own key swaps its slots instead of dropping one; a unit test caught that bug.
+  - **Reset to defaults** resets both the bindings and the controls settings.
+  - **Game input** is suspended and the pointer released while the panel is open.
+  - **Opening the panel:** for now, a small bottom-left **Controls** button (until the US-8.1/8.2 menus exist), or the debug Input folder. The button is hidden on touch-only devices and in deterministic test scenes.
+  - **Saving:** bindings go in `localStorage` (`clay.input.bindings`), versioned with a migration list like the settings. `sanitizeBindings()` repairs untrusted data: unknown actions, invalid or reserved keys, and duplicates. Storage that throws falls back gracefully.
+- **Verified:**
+  - **Unit tests:** 225 (40 new: bindings, InputState, DOM adapter, PointerLock with fake document, applyLook, capture keys, beginFrame ordering).
+  - **Browser tests:**
+    - The new smoke test `controls.spec.ts` covers rebinding with a reload, conflicts, Esc and reserved keys, and saved settings. It passes in Chrome, Edge, Firefox and WebKit; mobile emulation checks that the button is hidden.
+    - The new **`e2e` Playwright project** (`npm run test:e2e`, added to CI) has 3 tests: keys to actions, rebinding taking effect, and pointer lock with mouse look.
+    - Full browser run: 60 passed, 12 skipped by design.
+  - **Visual and perf:** visual 8/8 unchanged, and the perf benchmark passes (69.9 ms median).
+  - **Follow-ups:**
+    - Pause (P) and Toggle HUD (H) are bound but have no behaviour until US-8.6 and US-8.2.
+    - Losing pointer lock during a round should pause the game (US-8.6).
+    - Gamepad comes in US-9.2 through the same `InputState`.
 
 ### US-9.2: Gamepad support `[M2]`
 

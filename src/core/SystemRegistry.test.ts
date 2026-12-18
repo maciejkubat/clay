@@ -65,6 +65,18 @@ describe('SystemRegistry', () => {
     expect(ctx.log).toEqual(['init late']);
   });
 
+  it('calls beginFrame on enabled systems', async () => {
+    const registry = new SystemRegistry<Ctx>();
+    const a = vi.fn();
+    const b = vi.fn();
+    await registry.add<System<Ctx>>({ name: 'a', beginFrame: a });
+    const sb = await registry.add<System<Ctx>>({ name: 'b', beginFrame: b });
+    sb.enabled = false;
+    registry.beginFrame();
+    expect(a).toHaveBeenCalledOnce();
+    expect(b).not.toHaveBeenCalled();
+  });
+
   it('skips disabled systems', async () => {
     const registry = new SystemRegistry<Ctx>();
     const fixedUpdate = vi.fn();

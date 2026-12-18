@@ -50,6 +50,7 @@ src/
   core/             Engine, game loop, state machine, events, config
   core/assets/      AssetLoader (glTF/KTX2/HDR/EXR, caching) and venue manifests
   core/debug/       Debug registry (tunable parameters, no-op in production)
+  core/input/       Actions, key/mouse bindings, pointer lock, InputManager
   core/settings/    Player settings: schema, store, migrations
   core/storage/     localStorage wrapper, IndexedDB (scores, stats, replays)
   environment/terrain/  Heightmap terrain: CDLOD, splat shading, height queries
@@ -122,6 +123,22 @@ Physically based lighting (`src/rendering/lighting/`, US-2.1) comes from an HDR 
 
 New lit materials (`MeshStandardMaterial`, Lambert, Phong) are patched for the shadow cascades automatically.
 
+## Input
+
+Keyboard and mouse input (`src/core/input/`, US-9.1) goes through **actions** (`fire`, `mount`, `pull`, `reload`, `pause`, `toggleHud` in `actions.ts`). Gameplay never checks keys:
+
+```ts
+const { state } = game.input; // InputManager
+if (state.wasPressed('fire')) shoot(); // pressed since the previous frame
+if (state.isDown('mount')) aimFine(); // held right now
+state.look; // mouse movement this frame, in counts
+```
+
+- **Per-frame latching:** presses become visible at the start of a frame and stay visible for every fixed step in it, so a quick tap is never missed.
+- **Mouse:** clicking the canvas locks the pointer, and Esc releases it. The lock asks for raw, unaccelerated movement (`unadjustedMovement`) and falls back to a normal lock where that isn't supported. Mouse buttons and movement count only while locked, so clicks on menus never fire. `PlayerLook` turns the camera using `controls.mouseSensitivity`, `controls.mountedSensitivity` (while `mount` is held), `controls.invertY` and `controls.rawInput`.
+- **Rebinding:** use the **Controls** panel (the bottom-left button until the settings menu exists, or the debug panel's **Input** folder). Each action has two slots. A binding used elsewhere moves to the new action, and the panel says so. Esc, Tab, Backquote, F1–F12 and OS keys can't be bound. Bindings are saved in `localStorage` (`clay.input.bindings`), versioned like the settings.
+- **New action:** add it to `ACTIONS` with a label and default bindings. It appears in the Controls panel automatically.
+
 ## Settings and saved data
 
 Player settings live in `engine.settings` (`src/core/settings/`). They're stored in `localStorage` (`clay.settings`), with an in-memory fallback when storage is blocked.
@@ -153,6 +170,7 @@ Scores, statistics and replays go to IndexedDB through `openGameDatabase()` (`sr
 | `npm run test:perf`          | Frame-time benchmark vs `tests/perf/baseline.json` (skips if this machine has no baseline)                                  |
 | `npm run test:perf:update`   | Record the perf baseline for this machine (`PERF_BASELINE_KEY`, default `<os>-<arch>`)                                      |
 | `npm run test:smoke`         | Production build boots in Chrome, Edge, Firefox, WebKit and mobile emulation (`npx playwright install firefox webkit` once) |
+| `npm run test:e2e`           | Gameplay through real browser input (keyboard, Controls panel, pointer lock and mouse look) in the e2e build                |
 
 Browser tests (`tests/`, Playwright) build the game with `vite build --mode e2e`. That's an optimized build that includes the debug test harness. They render with SwiftShader (software WebGL), so results don't depend on the GPU. They use the installed Google Chrome. Set `PW_CHANNEL=chromium` to use Playwright's own browser (`npx playwright install chromium`).
 

@@ -43,7 +43,11 @@ if (!capabilities.webgl2) {
   showUnsupportedScreen(container, capabilities);
 } else {
   try {
-    game = new Game({ container, ...(seed !== undefined && { seed }) });
+    game = new Game({
+      container,
+      ...(seed !== undefined && { seed }),
+      controlsButton: !testScene,
+    });
   } catch (error) {
     // e.g. context creation failed despite the probe (GPU blocklisted, out of memory)
     console.error('[clay] renderer failed to start', error);

@@ -24,6 +24,8 @@ const smoke = /smoke\/.*\.spec\.ts$/;
  * - perf:   frame-time benchmark against a stored baseline (T-12.5.7)
  *   Both run against `vite build --mode e2e` (optimized build plus the debug test harness) and
  *   force SwiftShader (software WebGL), so results don't depend on the GPU or driver.
+ * - e2e:    gameplay flows through real browser input (e.g. keyboard/mouse, US-9.1), using
+ *           `window.clay` from the same e2e build
  * - smoke-*: the production build boots in each browser (T-12.6.4)
  *
  * Chromium projects use the installed Google Chrome / Edge. Set PW_CHANNEL=chromium to use
@@ -65,6 +67,11 @@ export default defineConfig({
       testMatch: /perf\/.*\.spec\.ts$/,
       timeout: 120_000,
       use: { ...e2e, ...chromium(chrome, ['--use-angle=swiftshader', ...SOFTWARE_GL_FALLBACK]) },
+    },
+    {
+      name: 'e2e',
+      testMatch: /e2e\/.*\.spec\.ts$/,
+      use: { ...e2e, ...chromium(chrome, SOFTWARE_GL_FALLBACK) },
     },
     {
       name: 'smoke-chrome',

@@ -1,4 +1,5 @@
 import type { GameStateId } from './GameState';
+import type { ActionBindings } from './input/bindings';
 
 /**
  * Global game events. Each epic adds its own events here (e.g. 'shot:fired', 'clay:broken').
@@ -9,4 +10,7 @@ export type GameEvents = {
   'engine:resize': { width: number; height: number; pixelRatio: number };
   'engine:visibility': { hidden: boolean };
   'state:change': { from: GameStateId | undefined; to: GameStateId };
+  /** Mouse captured for aiming or released (Esc, focus loss). `raw`: unaccelerated movement. */
+  'input:pointerlock': { locked: boolean; raw: boolean };
+  'input:bindings': { bindings: ActionBindings };
 };

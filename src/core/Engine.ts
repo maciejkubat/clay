@@ -111,6 +111,7 @@ export class Engine {
 
     this.loop = new GameLoop(
       {
+        beginFrame: () => this.systems.beginFrame(),
         fixedUpdate: (dt) => this.systems.fixedUpdate(dt),
         update: (dt, alpha) => this.systems.update(dt, alpha),
         render: () => this.renderFrame(),
