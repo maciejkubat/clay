@@ -75,7 +75,21 @@ export default defineConfig({
       testMatch: smoke,
       use: { ...prod, ...chromium('msedge', SOFTWARE_GL_FALLBACK) },
     },
-    { name: 'smoke-firefox', testMatch: smoke, use: { ...prod, browserName: 'firefox' } },
+    {
+      name: 'smoke-firefox',
+      testMatch: smoke,
+      use: {
+        ...prod,
+        browserName: 'firefox',
+        // Like SOFTWARE_GL_FALLBACK: allow WebGL without a GPU (CI runners)
+        launchOptions: {
+          firefoxUserPrefs: {
+            'webgl.force-enabled': true,
+            'webgl.disable-fail-if-major-performance-caveat': true,
+          },
+        },
+      },
+    },
     { name: 'smoke-webkit', testMatch: smoke, use: { ...prod, browserName: 'webkit' } },
     {
       name: 'smoke-android',

@@ -8,6 +8,8 @@
  * served compressed (Brotli preferred). Exits with code 1 if a check fails.
  */
 
+import { appendFileSync } from 'node:fs';
+
 interface Check {
   name: string;
   ok: boolean;
@@ -54,7 +56,8 @@ async function waitForSite(attempts = 12, delayMs = 5000): Promise<string> {
   }
 }
 
-async function main(): Promise<void> {
+async function runChecks(): Promise<void> {
+  checks.length = 0;
   const html = await waitForSite();
   const script = /<script[^>]+src="([^"]+\.js)"/.exec(html)?.[1];
   const style = /<link[^>]+href="([^"]+\.css)"/.exec(html)?.[1];
@@ -111,16 +114,53 @@ async function main(): Promise<void> {
     /max-age=3600/.test(header(manifest, 'cache-control')),
     header(manifest, 'cache-control'),
   );
+}
 
-  let failed = 0;
+function report(attempt: number): number {
+  const failed = checks.filter((c) => !c.ok);
+  console.log(`\nattempt ${attempt}:`);
   for (const c of checks) {
-    if (!c.ok) failed++;
-    console.log(
-      `${c.ok ? '\x1b[32m✓\x1b[0m' : '\x1b[31m✗\x1b[0m'} ${c.name}  \x1b[2m${c.detail}\x1b[0m`,
+    const mark = c.ok ? '\x1b[32m✓\x1b[0m' : '\x1b[31m✗\x1b[0m';
+    console.log(`${mark} ${c.name}  \x1b[2m${c.detail}\x1b[0m`);
+  }
+  console.log(`${checks.length - failed.length}/${checks.length} checks passed for ${base}`);
+  return failed.length;
+}
+
+/** GitHub Actions: annotations and a job summary are readable without opening the log. */
+function reportToGitHub(): void {
+  if (!process.env.GITHUB_ACTIONS) return;
+  for (const c of checks.filter((x) => !x.ok)) {
+    console.log(`::error title=deploy:check::${c.name}: ${c.detail}`);
+  }
+  const summary = process.env.GITHUB_STEP_SUMMARY;
+  if (summary) {
+    const rows = checks.map((c) => `| ${c.ok ? '✅' : '❌'} | ${c.name} | \`${c.detail}\` |`);
+    appendFileSync(
+      summary,
+      [`### deploy:check ${base}`, '', '| | Check | Value |', '|---|---|---|', ...rows, ''].join(
+        '\n',
+      ),
     );
   }
-  console.log(`\n${checks.length - failed}/${checks.length} checks passed for ${base}`);
-  if (failed) process.exit(1);
+}
+
+/**
+ * Header rules can take a little while to apply to a brand-new deployment, so failed checks
+ * are retried before giving up.
+ */
+async function main(attempts = isLocal ? 1 : 6, delayMs = 10_000): Promise<void> {
+  for (let attempt = 1; ; attempt++) {
+    await runChecks();
+    const failed = report(attempt);
+    if (failed === 0 || attempt >= attempts) {
+      reportToGitHub();
+      if (failed) process.exit(1);
+      return;
+    }
+    console.log(`retrying in ${delayMs / 1000} s...`);
+    await new Promise((resolve) => setTimeout(resolve, delayMs));
+  }
 }
 
 await main();
