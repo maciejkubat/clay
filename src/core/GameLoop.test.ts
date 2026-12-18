@@ -10,6 +10,31 @@ function makeLoop(options: ConstructorParameters<typeof GameLoop>[1] = {}) {
 }
 
 describe('GameLoop', () => {
+  it('calls beginFrame once per frame, before the fixed steps', () => {
+    const order: string[] = [];
+    const loop = new GameLoop(
+      {
+        beginFrame: () => order.push('begin'),
+        fixedUpdate: () => order.push('fixed'),
+        update: () => order.push('update'),
+        render: () => order.push('render'),
+      },
+      { fixedDelta: 0.01 },
+    );
+    loop.tick(0);
+    loop.tick(25);
+    expect(order).toEqual([
+      'begin',
+      'update',
+      'render',
+      'begin',
+      'fixed',
+      'fixed',
+      'update',
+      'render',
+    ]);
+  });
+
   it('runs no fixed steps on the first tick', () => {
     const { loop, fixedUpdate, render } = makeLoop();
     loop.tick(1000);

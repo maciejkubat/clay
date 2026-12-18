@@ -36,6 +36,8 @@ export const SETTINGS_SCHEMA = {
     mouseSensitivity: number(1, { min: 0.1, max: 5, step: 0.05 }),
     mountedSensitivity: number(0.8, { min: 0.1, max: 5, step: 0.05 }),
     invertY: boolean(false),
+    /** Raw, unaccelerated mouse movement via Pointer Lock `unadjustedMovement` (T-9.1.2). */
+    rawInput: boolean(true),
     gamepadDeadzone: number(0.15, { min: 0, max: 0.5, step: 0.01 }),
   },
   gameplay: {

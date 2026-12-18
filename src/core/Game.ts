@@ -1,6 +1,15 @@
+import { PlayerLook } from '@gameplay/PlayerLook';
+import { PlayerMovement } from '@gameplay/PlayerMovement';
+import { ControlsPanel } from '@ui/ControlsPanel';
 import { config } from './config';
 import { Engine, type EngineOptions } from './Engine';
 import { GAME_STATE_TRANSITIONS, type GameStatePayloads } from './GameState';
+import { InputManager } from './input/InputManager';
+
+export interface GameOptions extends EngineOptions {
+  /** Show the corner "Controls" button (off in deterministic test scenes). Default true. */
+  controlsButton?: boolean;
+}
 import { StateMachine, type StateDefinitions } from './StateMachine';
 import { SystemOrder } from './SystemRegistry';
 
@@ -14,9 +23,14 @@ import { SystemOrder } from './SystemRegistry';
 export class Game {
   readonly engine: Engine;
   readonly states: StateMachine<GameStatePayloads, Game>;
+  /** Actions from keyboard and mouse (US-9.1). */
+  readonly input: InputManager;
+  readonly controlsPanel: ControlsPanel;
 
-  constructor(options: EngineOptions) {
+  constructor(options: GameOptions) {
     this.engine = new Engine(options);
+    this.input = new InputManager();
+    this.controlsPanel = new ControlsPanel({ showOpenButton: options.controlsButton ?? true });
     this.states = new StateMachine<GameStatePayloads, Game>({
       context: this,
       states: createStates(),
@@ -35,6 +49,10 @@ export class Game {
       fixedUpdate: (dt) => this.states.fixedUpdate(dt),
       update: (dt, alpha) => this.states.update(dt, alpha),
     });
+    void this.engine.systems.add(this.input);
+    void this.engine.systems.add(new PlayerMovement());
+    void this.engine.systems.add(new PlayerLook());
+    void this.engine.systems.add(this.controlsPanel);
 
     if (config.debug) {
       this.engine.events.on('state:change', ({ from, to }) =>

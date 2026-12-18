@@ -2,7 +2,7 @@
 
 Two layers:
 
-1. **Automated** (every push, in CI): `npm run test:smoke` runs `tests/smoke/boot.spec.ts` against the production build in Chrome, Edge, Firefox, WebKit, Android emulation (Pixel 7, Chrome) and iOS emulation (iPhone 15, WebKit). It checks that the game boots to the menu with WebGL 2 and no console errors, that no debug UI ships, and that the unsupported-browser page appears without WebGL 2.
+1. **Automated** (every push, in CI): `npx playwright test --project=smoke-chrome` runs the smoke tests against the production build in Chrome. Locally, `npm run test:smoke` runs the same tests in Chrome, Edge, Firefox, WebKit, Android emulation (Pixel 7, Chrome) and iOS emulation (iPhone 15, WebKit). It checks that the game boots to the menu with WebGL 2 and no console errors, that no debug UI ships, and that the unsupported-browser page appears without WebGL 2.
 2. **Manual on real browsers and devices** (before each milestone release): covers what emulation can't. That means real Safari, real iOS/Android GPUs, touch, audio unlock and performance.
 
 ## Manual pass

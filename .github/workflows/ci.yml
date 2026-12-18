@@ -100,6 +100,9 @@ jobs:
       - name: Smoke tests (Chrome, Edge, Firefox, WebKit, mobile emulation)
         if: success() || failure()
         run: npm run test:smoke
+      - name: End-to-end input tests
+        if: success() || failure()
+        run: npm run test:e2e
       - name: Performance benchmark
         if: (success() || failure()) && !inputs.update-perf-baseline
         # Skips (passes) until a baseline for this runner is committed; see README "Testing"

@@ -13,6 +13,8 @@ export interface System<Ctx> {
   enabled?: boolean;
 
   init?(ctx: Ctx): void | Promise<void>;
+  /** Start of every frame, before fixed steps (e.g. latching input received since last frame). */
+  beginFrame?(): void;
   fixedUpdate?(dt: number): void;
   update?(dt: number, alpha: number): void;
   /** Free GPU/audio resources and unsubscribe from events. */
@@ -87,6 +89,12 @@ export class SystemRegistry<Ctx> {
     this.context = ctx;
     // Snapshot: systems added during init are initialized by add() itself
     for (const system of [...this.systems]) await system.init?.(ctx);
+  }
+
+  beginFrame(): void {
+    for (const system of this.systems) {
+      if (system.enabled !== false) system.beginFrame?.();
+    }
   }
 
   fixedUpdate(dt: number): void {

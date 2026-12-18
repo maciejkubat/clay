@@ -1,4 +1,6 @@
 export interface GameLoopCallbacks {
+  /** Optional: called once at the start of every frame, before any fixed step (input latching). */
+  beginFrame?(): void;
   /** Deterministic simulation step, always called with `fixedDelta`. Time scale changes how
    * many steps run per frame, not their size, so slow motion stays deterministic. */
   fixedUpdate(dt: number): void;
@@ -74,6 +76,7 @@ export class GameLoop {
 
   /** Advances the loop to `timeMs` (a DOMHighResTimeStamp, e.g. from rAF). */
   tick(timeMs: number): void {
+    this.callbacks.beginFrame?.();
     const last = this.lastTimeMs ?? timeMs;
     this.lastTimeMs = timeMs;
     this.frameDelta = Math.min(Math.max((timeMs - last) / 1000, 0), this.maxFrameDelta);
