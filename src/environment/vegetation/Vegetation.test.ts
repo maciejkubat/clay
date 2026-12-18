@@ -53,7 +53,7 @@ describe('VegetationMask', () => {
 
   it('ships a countryside mask that excludes the field from trees and stands from grass', async () => {
     const { data, info } = await sharp(
-      'assets-src/terrain/countryside/terrain_countryside_VegetationMask.png',
+      'public/assets/terrain/countryside/terrain_countryside_VegetationMask.png',
     )
       .raw()
       .toBuffer({ resolveWithObject: true });
