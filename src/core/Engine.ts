@@ -154,8 +154,25 @@ export class Engine {
    */
   renderFrame(): void {
     this.debugDraw.update(this.loop.frameDelta);
+    const { renderer, scene, rig } = this;
+    const background = scene.background;
+    const autoClear = renderer.autoClear;
     this.renderer.info.reset();
-    this.renderer.render(this.scene, this.rig.activeCamera);
+
+    // Main world pass. With manual clearing we can then clear depth and draw the
+    // first-person weapon pass without wiping the world color buffer (T-3.1.4).
+    renderer.autoClear = false;
+    renderer.clear(true, true, false);
+    renderer.render(scene, rig.activeCamera);
+
+    // Weapon pass: weapon camera owns its FOV, only the Weapon layer is visible and depth
+    // is cleared so the gun never clips into the environment. Hide the scene background so
+    // the second render doesn't clear the color buffer.
+    scene.background = null;
+    renderer.clearDepth();
+    renderer.render(scene, rig.weaponCamera);
+    scene.background = background;
+    renderer.autoClear = autoClear;
   }
 
   resize(): void {

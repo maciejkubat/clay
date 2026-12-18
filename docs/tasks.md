@@ -302,14 +302,21 @@ _This epic comes first because every other epic depends on it._
 
 ## Epic 3: Shotgun & Shooting Mechanics
 
-### US-3.1: First-person shotgun view `[M1]`
+### US-3.1: First-person shotgun view `[M1]` ✅ Done (2026-12-18)
 
-- [ ] **T-3.1.1** Model a high-detail over-and-under shotgun, including first-person hands/gloves (Art). _24h_
-- [ ] **T-3.1.2** Texture it with PBR: engraved receiver, walnut stock, blued barrels (Art). _12h_
-- [ ] **T-3.1.3** Rig and animate it: idle, mount, unmount, fire, open, eject, load, close (Art). _16h_
-- [ ] **T-3.1.4** Write the weapon render layer: a separate camera/pass with its own FOV and depth cleared so it never clips (Dev). _4h_
-- [ ] **T-3.1.5** Add procedural idle sway, breathing and movement bob (Dev). _3h_
-- [ ] **T-3.1.6** Write a weapon animation state machine (`AnimationMixer`) (Dev). _4h_
+- [x] **T-3.1.1** Model a high-detail over-and-under shotgun, including first-person hands/gloves (Art). _24h_
+  - `tools/blender/scripts/build_weapon_asset.py` builds `weapon_shotgun_ou` in Blender: stacked blued over/under barrels with rib, beads, muzzle bores and fore-end; receiver with side plates, hinge pin, top lever and trigger guard; walnut wrist/comb/butt with recoil pad; gloved right hand on the wrist and gloved left hand + forearms on the fore-end (4,244 tris, 6 materials). Exported to `assets-src/weapons/weapon_shotgun_ou/` and optimized to `public/assets/weapons/weapon_shotgun_ou/weapon_shotgun_ou.glb` (3.16 MB).
+- [x] **T-3.1.2** Texture it with PBR: engraved receiver, walnut stock, blued barrels (Art). _12h_
+  - Procedural PBR sets in `assets-src/materials/_textures/` with BaseColor/Normal/ORM + glTF occlusion: blued `gun_steel`, silver-scroll `gun_engraved` receiver plates, walnut `gun_walnut`, pebbled `glove`, plus solid bore/bead materials. Blender material nodes export tangent-space normal and ORM maps.
+- [x] **T-3.1.3** Rig and animate it: idle, mount, unmount, fire, open, eject, load, close (Art). _16h_
+  - Armature `weapon_shotgun_ou_Rig` with bones `root`, `gun`, `barrels`, `lever`, `hand_r`, `hand_l`; skinned mesh with vertex groups. Eight actions exported as GLB animation clips: `idle` (2 s loop), `mount`, `unmount`, `fire`, `open`, `eject`, `load`, `close`.
+- [x] **T-3.1.4** Write the weapon render layer: a separate camera/pass with its own FOV and depth cleared so it never clips (Dev). _4h_
+  - `Engine.renderFrame()` now does two passes: world pass with `activeCamera` (manual clear) then `renderer.clearDepth()` + `weaponCamera` pass (FOV 55°, near 0.01, `RenderLayer.Weapon` only) with scene background temporarily hidden so color is preserved. `CascadedSun` enables Weapon layer on sun/CSM lights; weapon is attached under `CameraRig.weaponCamera` and never casts/receives world shadows.
+- [x] **T-3.1.5** Add procedural idle sway, breathing and movement bob (Dev). _3h_
+  - `WeaponSway.ts` (`computeWeaponSway`): deterministic breathing/roll, figure-eight movement bob driven by smoothed player root velocity + bob phase, mouse-look lag and reduced amplitude while mounted. `WeaponSystem` applies offsets to a sway pivot under the weapon camera; debug **Weapon** folder exposes breathing/sway/bob/look-lag scales and monitors.
+- [x] **T-3.1.6** Write a weapon animation state machine (`AnimationMixer`) (Dev). _4h_
+  - `WeaponAnimator.ts`: `AnimationMixer`-based state machine with cross-fades, looping `idle`, one-shot clips, `playSequence()` chains, `onFinished` callbacks and `next` (default `idle`, or `null` to hold open/unmounted). `WeaponSystem` triggers `fire` on left click and toggles `mount`/`unmount` on right-mouse presses (a tap mounts and stays mounted; another tap unmounts; releasing does not lower the gun). Two-shell ammo tracking: after the second shot `fire` finishes, `open -> eject -> load -> close` plays automatically and refills both shells; `R` also reloads when mounted. Exposes `play`/`playOnce`/`clipNames`/`currentAnimation`/`isMounted`/`shells`/`isReloading`; unit tests + asset clip test + e2e weapon test cover clip order and reload sequence.
+- **Docs:** [`docs/weapon.md`](./weapon.md).
 
 ### US-3.2: Mount & aim `[M1]`
 

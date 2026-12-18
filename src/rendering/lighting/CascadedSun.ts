@@ -9,6 +9,7 @@ import {
   type WebGLRenderer,
 } from 'three';
 import { CSM } from 'three/addons/csm/CSM.js';
+import { RenderLayer } from '../RenderLayer';
 
 export type ShadowQuality = 'off' | 'low' | 'medium' | 'high';
 
@@ -203,6 +204,8 @@ export class CascadedSun {
       this.placePlainLight();
     }
     this.applyLightParams();
+    // The weapon pass renders with the Weapon layer camera; lights must be visible there too.
+    for (const light of this.lights) light.layers.enable(RenderLayer.Weapon);
     // Re-patch: the cascade count (a shader define) may have changed
     for (const [material, state] of this.materials) {
       this.restore(material, state);

@@ -35,6 +35,7 @@ Template row (copy, fill in, keep the column order):
 | ----------------------------------------- | --------------------------------------------------- | --- | ------------- | --------- | ----------- | ---------- | -------- | --------------------------------------------------------------------------------------- |
 | `struct/*`, `prop/*`, `fx/*` range assets | Generated in Blender (`build_range_assets.py`)      | —   | Project-owned | Clay team | —           | 2026-12-18 | Claude   | US-1.2 trap/skeet buildings, stands, markers, props, clay debris; procedural PBR        |
 | `veg/*` trees and bush                    | Generated in Blender (`build_vegetation_assets.py`) | —   | Project-owned | Clay team | —           | 2026-12-18 | Claude   | US-1.3 oak/birch/poplar/pine + hawthorn bush, LODs, billboard impostors, procedural PBR |
+| `weapons/weapon_shotgun_ou/*`             | Generated in Blender (`build_weapon_asset.py`)      | —   | Project-owned | Clay team | —           | 2026-12-18 | Claude   | US-3.1 over-and-under shotgun + gloves, rig, 8 animation clips, procedural PBR          |
 
 ### Textures and materials
 

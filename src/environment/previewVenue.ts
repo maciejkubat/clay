@@ -1,6 +1,7 @@
 import { Color, Fog } from 'three';
 import type { Engine } from '@core/Engine';
 import { DEFAULT_SKY, LightingSystem } from '@rendering/lighting/LightingSystem';
+import { WeaponSystem } from '@gameplay/WeaponSystem';
 import { loadVenueLayout } from './layout/VenueLayout';
 import { TerrainSystem } from './terrain/TerrainSystem';
 import { GrassSystem } from './vegetation/GrassSystem';
@@ -30,6 +31,8 @@ export interface PreviewVenueOptions {
   layout?: boolean;
   /** Load dense vegetation: grass, trees, bushes (US-1.3). Default true. */
   vegetation?: boolean;
+  /** Load the first-person shotgun view model (US-3.1). Default true. */
+  weapon?: boolean;
 }
 
 /**
@@ -71,6 +74,11 @@ export async function loadPreviewVenue(
       engine.systems.get<TreeScatterSystem>('tree-scatter') ??
       (await engine.systems.add(new TreeScatterSystem()));
     await trees.load(terrainSystem, mask);
+  }
+  if (options.weapon !== false) {
+    const weapon =
+      engine.systems.get<WeaponSystem>('weapon') ?? (await engine.systems.add(new WeaponSystem()));
+    if (!weapon.isLoaded) await weapon.load();
   }
   return terrainSystem;
 }
