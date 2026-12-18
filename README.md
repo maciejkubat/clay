@@ -50,6 +50,8 @@ src/
   core/             Engine, game loop, state machine, events, config
   core/assets/      AssetLoader (glTF/KTX2/HDR/EXR, caching) and venue manifests
   core/debug/       Debug registry (tunable parameters, no-op in production)
+  core/settings/    Player settings: schema, store, migrations
+  core/storage/     localStorage wrapper, IndexedDB (scores, stats, replays)
   debug/            Dev-only tools: lil-gui panel, stats overlay, free-fly camera
   rendering/        Renderer setup, post-processing, materials, shaders
   environment/      Terrain, vegetation, sky, weather, venues
@@ -89,6 +91,26 @@ VITE_MAX_PIXEL_RATIO=1.5
 ```
 
 Never put secrets in env files. Everything in `VITE_*` ends up in the public bundle.
+
+## Settings and saved data
+
+Player settings live in `engine.settings` (`src/core/settings/`). They're stored in `localStorage` (`clay.settings`), with an in-memory fallback when storage is blocked.
+
+- **Add a setting:** add a field to `SETTINGS_SCHEMA` in `settingsSchema.ts` (type, default, range). The TypeScript type, defaults, validation and the debug panel's **Settings** folder all follow from it.
+- **Read and react:** `settings.current.audio.master`, or subscribe so a system follows changes:
+
+  ```ts
+  settings.select(
+    (s) => s.audio.master,
+    (volume) => (masterGain.gain.value = volume),
+    { immediate: true },
+  );
+  ```
+
+- **Change:** `settings.set('audio', { master: 0.5 })`. Values are clamped and validated, saved after 300 ms, and flushed when the page is hidden.
+- **Changing the stored format** (renaming or moving fields): bump `SETTINGS_VERSION` and append a step to `SETTINGS_MIGRATIONS`. Adding a field with a default needs no migration. Corrupt data falls back to defaults, with a backup kept in `clay.settings.corrupt`.
+
+Scores, statistics and replays go to IndexedDB through `openGameDatabase()` (`src/core/storage/database.ts`). Schema changes are appended to `DB_UPGRADES`; never edit a released step.
 
 ## Testing
 

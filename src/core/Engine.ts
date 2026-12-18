@@ -5,6 +5,7 @@ import { AssetLoader } from './assets/AssetLoader';
 import { createThreeBackends } from './assets/threeBackends';
 import { config } from './config';
 import { DebugRegistry } from './debug/DebugRegistry';
+import { createSettingsStore, type SettingsStore } from './settings/SettingsStore';
 import { EventBus } from './EventBus';
 import type { GameEvents } from './events';
 import { GameLoop, type GameLoopOptions } from './GameLoop';
@@ -17,16 +18,21 @@ export interface EngineOptions {
   container: HTMLElement;
   /** Seed for `engine.rng`. Random when omitted. */
   seed?: number;
-  /** Upper bound for the renderer pixel ratio. Default from config (VITE_MAX_PIXEL_RATIO). */
+  /**
+   * Hard upper bound for the renderer pixel ratio, applied on top of the player's
+   * `graphics.maxPixelRatio` setting. Default from config (VITE_MAX_PIXEL_RATIO).
+   */
   maxPixelRatio?: number;
+  /** Player settings. Default: the game's store, persisted in localStorage. */
+  settings?: SettingsStore;
   loop?: GameLoopOptions;
   camera?: CameraRigOptions;
 }
 
 /**
  * Owns the renderer, scene, camera rig, game loop and the shared services every system uses
- * (systems, world, events, rng, assets, debug). Game-specific flow (states, modes) lives outside,
- * in `Game`.
+ * (systems, world, events, rng, assets, settings, debug). Game-specific flow (states, modes)
+ * lives outside, in `Game`.
  *
  * Frame order: fixed steps (systems.fixedUpdate) -> systems.update -> debugDraw flush -> render.
  */
@@ -47,8 +53,12 @@ export class Engine {
   readonly debug = new DebugRegistry(__DEBUG__);
   /** Immediate-mode debug lines. Disabled by default; toggled from the debug panel. */
   readonly debugDraw = new DebugDraw();
+  /** Player settings; systems subscribe with `settings.select(...)` (T-12.7.4). */
+  readonly settings: SettingsStore;
 
-  private maxPixelRatio: number;
+  private readonly pixelRatioLimit: number;
+  private readonly ownsSettings: boolean;
+  private readonly settingsSubscriptions: (() => void)[] = [];
   private running = false;
   private disposed = false;
   private readonly resizeObserver: ResizeObserver;
@@ -56,8 +66,13 @@ export class Engine {
 
   constructor(options: EngineOptions) {
     this.container = options.container;
-    this.maxPixelRatio = options.maxPixelRatio ?? config.maxPixelRatio;
+    this.pixelRatioLimit = options.maxPixelRatio ?? config.maxPixelRatio;
     this.rng = new Random(options.seed);
+    this.ownsSettings = !options.settings;
+    this.settings = options.settings ?? createSettingsStore();
+    if (__DEBUG__ && this.settings.loadIssues.length > 0) {
+      console.warn('[settings]', this.settings.loadIssues);
+    }
 
     // Renderer settings for color/tone mapping/shadows are configured in US-2.1 (T-2.1.1).
     // WebGPU with WebGL2 fallback comes in US-10.5 (T-10.5.5).
@@ -93,6 +108,7 @@ export class Engine {
     document.addEventListener('visibilitychange', this.onVisibilityChange);
 
     this.resize();
+    this.bindSettings();
   }
 
   get isRunning(): boolean {
@@ -125,15 +141,14 @@ export class Engine {
     this.renderer.render(this.scene, this.rig.activeCamera);
   }
 
-  setMaxPixelRatio(value: number): void {
-    this.maxPixelRatio = value;
-    this.resize();
-  }
-
   resize(): void {
     const width = Math.max(1, this.container.clientWidth);
     const height = Math.max(1, this.container.clientHeight);
-    const pixelRatio = Math.min(window.devicePixelRatio || 1, this.maxPixelRatio);
+    const pixelRatio = Math.min(
+      window.devicePixelRatio || 1,
+      this.settings.current.graphics.maxPixelRatio,
+      this.pixelRatioLimit,
+    );
 
     this.renderer.setPixelRatio(pixelRatio);
     this.renderer.setSize(width, height, false); // CSS size is handled by the stylesheet
@@ -149,12 +164,30 @@ export class Engine {
     this.world.clear();
     this.assets.dispose();
     this.debugDraw.dispose();
+    this.settingsSubscriptions.forEach((off) => off());
+    if (this.ownsSettings) this.settings.dispose();
     this.resizeObserver.disconnect();
     this.dprQuery?.removeEventListener('change', this.onPixelRatioChange);
     document.removeEventListener('visibilitychange', this.onVisibilityChange);
     this.renderer.dispose();
     this.renderer.domElement.remove();
     this.events.clear();
+  }
+
+  /** Applies engine-level settings now and whenever they change. */
+  private bindSettings(): void {
+    const { settings } = this;
+    this.settingsSubscriptions.push(
+      settings.select(
+        (s) => s.graphics.maxPixelRatio,
+        () => this.resize(),
+      ),
+      settings.select(
+        (s) => s.graphics.fov,
+        (fov) => this.rig.setFov(fov),
+        { immediate: true },
+      ),
+    );
   }
 
   // ResizeObserver doesn't fire when the window moves to a monitor with a different DPR

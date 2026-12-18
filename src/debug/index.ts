@@ -1,4 +1,6 @@
 import type { Game } from '@core/Game';
+import type { SectionSchema } from '@core/settings/schema';
+import { SETTINGS_SCHEMA, type SettingsSection } from '@core/settings/settingsSchema';
 import { DebugPanel } from './DebugPanel';
 import { FreeFlyCamera } from './FreeFlyCamera';
 import { StatsOverlay } from './StatsOverlay';
@@ -78,7 +80,7 @@ export async function installDebugTools(game: Game): Promise<DebugTools> {
 
 function registerEngineControls(game: Game, stats: StatsOverlay, freeCamera: FreeFlyCamera): void {
   const { engine } = game;
-  const { loop, rig } = engine;
+  const { loop } = engine;
 
   // Getter/setter facades, so the panel can show and change engine state uniformly
   const view = {
@@ -110,13 +112,6 @@ function registerEngineControls(game: Game, stats: StatsOverlay, freeCamera: Fre
     set flySpeed(value: number) {
       freeCamera.speed = value;
     },
-    get fov() {
-      return rig.playerCamera.fov;
-    },
-    set fov(value: number) {
-      rig.setFov(value);
-    },
-    pixelRatioCap: Math.min(window.devicePixelRatio, 2),
   };
 
   engine.debug
@@ -124,13 +119,6 @@ function registerEngineControls(game: Game, stats: StatsOverlay, freeCamera: Fre
     .monitor(view, 'state')
     .boolean(loop, 'paused')
     .number(loop, 'timeScale', { min: 0, max: 2, step: 0.05, label: 'time scale' })
-    .number(view, 'pixelRatioCap', {
-      min: 0.5,
-      max: 3,
-      step: 0.25,
-      label: 'pixel ratio cap',
-      onChange: (value) => engine.setMaxPixelRatio(value),
-    })
     .button('copy values (JSON)', () => {
       const json = JSON.stringify(engine.debug.snapshot(), null, 2);
       void navigator.clipboard?.writeText(json);
@@ -142,6 +130,56 @@ function registerEngineControls(game: Game, stats: StatsOverlay, freeCamera: Fre
     .boolean(view, 'stats', { label: 'stats (Alt+1)' })
     .boolean(view, 'debugDraw', { label: 'debug draw (Alt+2)' })
     .boolean(view, 'freeCamera', { label: 'free camera (Alt+3)' })
-    .number(view, 'flySpeed', { min: 0.5, max: 500, step: 0.5, label: 'fly speed (m/s)' })
-    .number(view, 'fov', { min: 20, max: 110, step: 1, label: 'player FOV' });
+    .number(view, 'flySpeed', { min: 0.5, max: 500, step: 0.5, label: 'fly speed (m/s)' });
+
+  registerSettingsControls(engine);
+}
+
+/**
+ * One panel control per player setting, generated from SETTINGS_SCHEMA. Changes go through
+ * the SettingsStore, so they're validated, persisted and reach every subscriber.
+ */
+function registerSettingsControls(engine: Game['engine']): void {
+  const { settings } = engine;
+  const root = engine.debug.folder('Settings');
+
+  for (const [section, fields] of Object.entries(SETTINGS_SCHEMA)) {
+    const folder = root.folder(section);
+    const sectionKey = section as SettingsSection;
+    for (const [key, field] of Object.entries(fields as SectionSchema)) {
+      // Facade property: reads the current value, writes through settings.set()
+      const facade = {
+        get value(): never {
+          return (settings.get(sectionKey) as Record<string, unknown>)[key] as never;
+        },
+        set value(v: never) {
+          settings.set(sectionKey, { [key]: v });
+        },
+      };
+      const label = key;
+      switch (field.kind) {
+        case 'number':
+          folder.number(facade, 'value', {
+            label,
+            min: field.min,
+            max: field.max,
+            ...(field.step !== undefined && { step: field.step }),
+          });
+          break;
+        case 'boolean':
+          folder.boolean(facade, 'value', { label });
+          break;
+        case 'enum':
+          folder.select(facade, 'value', field.values as never[], { label });
+          break;
+        case 'color':
+          folder.color(facade, 'value', { label });
+          break;
+      }
+    }
+  }
+
+  root
+    .button('reset all settings', () => settings.reset())
+    .button('log settings', () => console.info('[clay] settings', settings.current));
 }
