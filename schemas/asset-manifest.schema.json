@@ -32,7 +32,7 @@
           "pattern": "^[a-z0-9][a-z0-9_.-]*$",
           "description": "Unique id used in code"
         },
-        "type": { "enum": ["gltf", "texture", "environment", "json"] },
+        "type": { "enum": ["gltf", "texture", "environment", "json", "binary"] },
         "url": {
           "type": "string",
           "minLength": 1,

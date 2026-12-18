@@ -1,0 +1,19 @@
+name: Git LFS public assets
+description: >-
+  Downloads only the Git LFS files under public/assets (what the game and tests load),
+  cached by content, so CI runs don't use up the repository's LFS bandwidth.
+runs:
+  using: composite
+  steps:
+    - name: List LFS objects for the cache key
+      shell: bash
+      run: git lfs ls-files --long --include="public/assets/**" | cut -d' ' -f1 | sort > .lfs-assets-id
+    - name: Restore LFS cache
+      uses: actions/cache@v6
+      with:
+        path: .git/lfs
+        key: lfs-public-assets-${{ hashFiles('.lfs-assets-id') }}
+        restore-keys: lfs-public-assets-
+    - name: Pull LFS files (public/assets only)
+      shell: bash
+      run: git lfs pull --include="public/assets/**"

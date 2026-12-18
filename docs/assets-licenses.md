@@ -36,8 +36,13 @@ Template row (copy, fill in, keep the column order):
 
 ### Textures and materials
 
-| Asset path | Source | URL | License | Author | Attribution | Date added | Added by | Notes |
-| ---------- | ------ | --- | ------- | ------ | ----------- | ---------- | -------- | ----- |
+| Asset path                        | Source                                    | URL                                        | License       | Author             | Attribution | Date added | Added by | Notes                                                                 |
+| --------------------------------- | ----------------------------------------- | ------------------------------------------ | ------------- | ------------------ | ----------- | ---------- | -------- | --------------------------------------------------------------------- |
+| `terrain/layers/terrain_dirt/*`   | Poly Haven: brown_mud_dry                 | <https://polyhaven.com/a/brown_mud_dry>    | CC0           | Rob Tuytel         | —           | 2026-12-18 | Claude   | 2K JPG (diff, nor_gl, arm → BaseColor, Normal, ORM). Real size 1.3 m  |
+| `terrain/layers/terrain_grass/*`  | Poly Haven: leafy_grass                   | <https://polyhaven.com/a/leafy_grass>      | CC0           | Charlotte Baglioni | —           | 2026-12-18 | Claude   | 2K JPG (diff, nor_gl, arm → BaseColor, Normal, ORM). Real size 2 m    |
+| `terrain/layers/terrain_gravel/*` | Poly Haven: floor_pebbles_01              | <https://polyhaven.com/a/floor_pebbles_01> | CC0           | Rob Tuytel         | —           | 2026-12-18 | Claude   | 2K JPG (diff, nor_gl, arm → BaseColor, Normal, ORM). Real size 3 m    |
+| `terrain/layers/terrain_rock/*`   | Poly Haven: mossy_rock                    | <https://polyhaven.com/a/mossy_rock>       | CC0           | Rob Tuytel         | —           | 2026-12-18 | Claude   | 2K JPG (diff, nor_gl, arm → BaseColor, Normal, ORM). Real size 3 m    |
+| `terrain/countryside/*`           | Generated (`scripts/generate-terrain.ts`) | —                                          | Project-owned | Clay team          | —           | 2026-12-18 | Claude   | Heightmap, splat map and macro variation, generated from a fixed seed |
 
 ### HDRIs and skies
 

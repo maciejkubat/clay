@@ -52,6 +52,7 @@ export function createThreeBackends(
   const hdr = new HDRLoader(manager).setDataType(HalfFloatType);
   const exr = new EXRLoader(manager).setDataType(HalfFloatType);
   const files = new FileLoader(manager).setResponseType('json');
+  const binaries = new FileLoader(manager).setResponseType('arraybuffer');
 
   return {
     manager,
@@ -72,6 +73,8 @@ export function createThreeBackends(
     },
 
     json: (url) => files.loadAsync(url),
+
+    binary: async (url) => (await binaries.loadAsync(url)) as ArrayBuffer,
 
     dispose: () => {
       draco.dispose();

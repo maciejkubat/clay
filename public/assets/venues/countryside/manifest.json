@@ -1,7 +1,107 @@
 {
   "$schema": "../../../../schemas/asset-manifest.schema.json",
   "id": "countryside",
-  "version": 1,
-  "preload": [],
+  "version": 2,
+  "preload": [
+    {
+      "key": "terrain",
+      "type": "json",
+      "url": "terrain/countryside/terrain_countryside.json",
+      "bytes": 857
+    },
+    {
+      "key": "terrain.height",
+      "type": "binary",
+      "url": "terrain/countryside/terrain_countryside_Height.png",
+      "bytes": 1783594
+    },
+    {
+      "key": "terrain.splat",
+      "type": "texture",
+      "url": "terrain/countryside/terrain_countryside_Splat.png",
+      "colorSpace": "linear",
+      "bytes": 17839
+    },
+    {
+      "key": "terrain.macro",
+      "type": "texture",
+      "url": "terrain/countryside/terrain_countryside_Macro.png",
+      "colorSpace": "linear",
+      "repeat": true,
+      "bytes": 217894
+    },
+    {
+      "key": "terrain.grass.albedo",
+      "type": "binary",
+      "url": "terrain/layers/terrain_grass/terrain_grass_BaseColor.webp",
+      "bytes": 493080
+    },
+    {
+      "key": "terrain.grass.normal",
+      "type": "binary",
+      "url": "terrain/layers/terrain_grass/terrain_grass_Normal.webp",
+      "bytes": 1351536
+    },
+    {
+      "key": "terrain.grass.orm",
+      "type": "binary",
+      "url": "terrain/layers/terrain_grass/terrain_grass_ORM.webp",
+      "bytes": 747642
+    },
+    {
+      "key": "terrain.dirt.albedo",
+      "type": "binary",
+      "url": "terrain/layers/terrain_dirt/terrain_dirt_BaseColor.webp",
+      "bytes": 563186
+    },
+    {
+      "key": "terrain.dirt.normal",
+      "type": "binary",
+      "url": "terrain/layers/terrain_dirt/terrain_dirt_Normal.webp",
+      "bytes": 1395368
+    },
+    {
+      "key": "terrain.dirt.orm",
+      "type": "binary",
+      "url": "terrain/layers/terrain_dirt/terrain_dirt_ORM.webp",
+      "bytes": 696302
+    },
+    {
+      "key": "terrain.gravel.albedo",
+      "type": "binary",
+      "url": "terrain/layers/terrain_gravel/terrain_gravel_BaseColor.webp",
+      "bytes": 419294
+    },
+    {
+      "key": "terrain.gravel.normal",
+      "type": "binary",
+      "url": "terrain/layers/terrain_gravel/terrain_gravel_Normal.webp",
+      "bytes": 1156592
+    },
+    {
+      "key": "terrain.gravel.orm",
+      "type": "binary",
+      "url": "terrain/layers/terrain_gravel/terrain_gravel_ORM.webp",
+      "bytes": 706436
+    },
+    {
+      "key": "terrain.rock.albedo",
+      "type": "binary",
+      "url": "terrain/layers/terrain_rock/terrain_rock_BaseColor.webp",
+      "bytes": 458282
+    },
+    {
+      "key": "terrain.rock.normal",
+      "type": "binary",
+      "url": "terrain/layers/terrain_rock/terrain_rock_Normal.webp",
+      "bytes": 743258
+    },
+    {
+      "key": "terrain.rock.orm",
+      "type": "binary",
+      "url": "terrain/layers/terrain_rock/terrain_rock_ORM.webp",
+      "bytes": 591010
+    }
+  ],
   "lazy": []
 }

@@ -11,11 +11,19 @@ export type AssetTypeMap = {
   /** Equirectangular .hdr or .exr environment map */
   environment: DataTexture;
   json: unknown;
+  /** Raw bytes, e.g. 16-bit heightmaps or images decoded by custom code */
+  binary: ArrayBuffer;
 };
 
 export type AssetType = keyof AssetTypeMap;
 
-export const ASSET_TYPES: readonly AssetType[] = ['gltf', 'texture', 'environment', 'json'];
+export const ASSET_TYPES: readonly AssetType[] = [
+  'gltf',
+  'texture',
+  'environment',
+  'json',
+  'binary',
+];
 
 export interface TextureOptions {
   /** 'srgb' for color maps (base color, emissive), 'linear' for data (normal, ORM). Default 'srgb'. */
@@ -35,6 +43,7 @@ export interface AssetBackends {
   texture(url: string): Promise<Texture>;
   environment(url: string): Promise<DataTexture>;
   json(url: string): Promise<unknown>;
+  binary(url: string): Promise<ArrayBuffer>;
   /** Max anisotropy the GPU supports. */
   readonly maxAnisotropy: number;
   dispose(): void;

@@ -42,6 +42,10 @@ export function createFakeBackends() {
       await gate(url);
       return jsonResponses.get(url) ?? {};
     }),
+    binary: vi.fn(async (url: string): Promise<ArrayBuffer> => {
+      await gate(url);
+      return new ArrayBuffer(8);
+    }),
     dispose: vi.fn(),
   } satisfies AssetBackends;
 

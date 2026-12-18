@@ -7,7 +7,7 @@
 import { spawnSync } from 'node:child_process';
 import { statSync } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { dirname, extname, resolve } from 'node:path';
+import { dirname, extname, join, resolve } from 'node:path';
 import { Logger, NodeIO, type Document, type Transform } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import {
@@ -214,4 +214,72 @@ export function countTriangles(doc: Document): number {
     }
   }
   return triangles;
+}
+
+// --- Standalone textures (not inside a glTF), e.g. terrain layers ---
+
+export type StandaloneTextureKind = 'color' | 'data';
+
+/**
+ * Standalone images named with a PBR map suffix (asset guidelines §2) are optimized:
+ * color maps (BaseColor, Emissive) as lossy WebP, data maps (Normal, ORM) as near-lossless WebP,
+ * since lossy WebP's chroma subsampling would bleed between packed channels (errors up to
+ * 70/255 on normal maps).
+ * Anything else (heightmaps, splat maps, masks) is copied unchanged.
+ */
+export function standaloneTextureKind(fileName: string): StandaloneTextureKind | undefined {
+  const match = /_(BaseColor|Emissive|Normal|ORM)\.(png|jpe?g|webp)$/i.exec(fileName);
+  if (!match) return undefined;
+  return /^(BaseColor|Emissive)$/i.test(match[1]) ? 'color' : 'data';
+}
+
+export interface FolderConfig {
+  /** Overrides --max-texture for this folder and below. */
+  maxTextureSize?: number;
+}
+
+/**
+ * Reads the nearest `_pipeline.json` from the file's folder up to `rootDir`. Files starting
+ * with `_` are skipped by the pipeline, so the config itself is never copied.
+ */
+export async function readFolderConfig(file: string, rootDir: string): Promise<FolderConfig> {
+  const root = resolve(rootDir);
+  for (let dir = dirname(resolve(file)); dir.startsWith(root); dir = dirname(dir)) {
+    try {
+      return JSON.parse(await readFile(join(dir, '_pipeline.json'), 'utf8')) as FolderConfig;
+    } catch {
+      // no config here; try the parent
+    }
+    if (dir === root) break;
+  }
+  return {};
+}
+
+/** Resizes (keeping aspect, never enlarging) and converts a standalone texture to WebP. */
+export async function optimizeStandaloneTexture(
+  inputPath: string,
+  outputPath: string,
+  options: { kind: StandaloneTextureKind; maxSize: number },
+): Promise<{ inputBytes: number; outputBytes: number; width: number; height: number }> {
+  const image = sharp(inputPath).resize({
+    width: options.maxSize,
+    height: options.maxSize,
+    fit: 'inside',
+    withoutEnlargement: true,
+  });
+  const encoded =
+    options.kind === 'color'
+      ? image.webp({ quality: 90, effort: 5 })
+      : // Near-lossless: no chroma subsampling, each channel within ±4/255 (measured), ~half
+        // the size of lossless
+        image.webp({ nearLossless: true, quality: 40, effort: 5 });
+  const { data, info } = await encoded.toBuffer({ resolveWithObject: true });
+  await mkdir(dirname(outputPath), { recursive: true });
+  await writeFile(outputPath, data);
+  return {
+    inputBytes: statSync(inputPath).size,
+    outputBytes: data.byteLength,
+    width: info.width,
+    height: info.height,
+  };
 }

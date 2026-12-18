@@ -53,7 +53,7 @@ describe('parseManifest', () => {
         '"id" must be a non-empty string',
         '"version" must be an integer',
         'preload[0].key must be lowercase letters, digits, "_", "-" or "."',
-        'preload[1].type must be one of gltf, texture, environment, json',
+        'preload[1].type must be one of gltf, texture, environment, json, binary',
         'preload[1].url must be a non-empty string',
         'preload[2].key "dup" is duplicated',
         'preload[2].bytes must be a non-negative number',

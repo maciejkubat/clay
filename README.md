@@ -52,6 +52,7 @@ src/
   core/debug/       Debug registry (tunable parameters, no-op in production)
   core/settings/    Player settings: schema, store, migrations
   core/storage/     localStorage wrapper, IndexedDB (scores, stats, replays)
+  environment/terrain/  Heightmap terrain: CDLOD, splat shading, height queries
   debug/            Dev-only tools: lil-gui panel, stats overlay, free-fly camera
   rendering/        Renderer setup, post-processing, materials, shaders
   environment/      Terrain, vegetation, sky, weather, venues
@@ -91,6 +92,21 @@ VITE_MAX_PIXEL_RATIO=1.5
 ```
 
 Never put secrets in env files. Everything in `VITE_*` ends up in the public bundle.
+
+## Terrain
+
+The countryside venue's terrain (`src/environment/terrain/`) is a 1 km² heightmap rendered with CDLOD (quadtree LOD with geomorphing). It's displaced and shaded on the GPU with 4 PBR layers (grass, dirt, gravel, rock).
+
+- **Regenerate the terrain** (heightmap, splat map, macro variation, definition JSON) from its seed, then optimize:
+
+  ```bash
+  npm run terrain:generate            # writes assets-src/terrain/countryside/
+  npm run assets:optimize
+  ```
+
+- **Heights for gameplay:** `engine.systems.get<TerrainSystem>('terrain').getHeightAt(x, z)`. It matches the rendered surface at the finest LOD.
+- **Tuning:** the debug panel's **Terrain** folder has view modes (shaded, LOD, layer weights, normals), wireframe, freeze LOD, LOD distances, slope and height blend thresholds, tiling sizes, macro variation and layer tints.
+- **Layer textures:** CC0 from Poly Haven (see `docs/assets-licenses.md`), packed into GPU texture arrays at runtime.
 
 ## Settings and saved data
 
