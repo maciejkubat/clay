@@ -31,7 +31,7 @@ test('loads dense grass, trees, bushes and wind at runtime', async ({ page }) =>
       return (grass?.bladeCount ?? 0) >= 100_000 && (trees?.nearTrees ?? 0) > 0;
     },
     undefined,
-    { timeout: 45_000 },
+    { timeout: 90_000 },
   );
 
   const info = await page.evaluate(() => {

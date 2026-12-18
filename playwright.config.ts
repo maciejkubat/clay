@@ -74,6 +74,8 @@ export default defineConfig({
     {
       name: 'e2e',
       testMatch: /e2e\/.*\.spec\.ts$/,
+      // Dense vegetation makes software-WebGL CI frames much slower (10-40 s/test)
+      timeout: 120_000,
       use: { ...e2e, ...chromium(chrome, SOFTWARE_GL_FALLBACK) },
     },
     {
