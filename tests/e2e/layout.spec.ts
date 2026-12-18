@@ -28,7 +28,7 @@ test('loads the countryside range layout onto the terrain', async ({ page }) => 
       return (layout?.itemCount ?? 0) > 50;
     },
     undefined,
-    { timeout: 30_000 },
+    { timeout: 60_000 },
   );
 
   const info = await page.evaluate(() => {

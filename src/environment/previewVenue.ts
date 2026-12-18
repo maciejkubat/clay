@@ -3,9 +3,15 @@ import type { Engine } from '@core/Engine';
 import { DEFAULT_SKY, LightingSystem } from '@rendering/lighting/LightingSystem';
 import { loadVenueLayout } from './layout/VenueLayout';
 import { TerrainSystem } from './terrain/TerrainSystem';
+import { GrassSystem } from './vegetation/GrassSystem';
+import { TreeScatterSystem } from './vegetation/TreeScatterSystem';
+import { loadVegetationMask } from './vegetation/VegetationMask';
+import { WindSystem } from './vegetation/WindSystem';
 
 export const COUNTRYSIDE_TERRAIN = 'terrain/countryside/terrain_countryside.json';
 export const COUNTRYSIDE_LAYOUT = 'venues/countryside/layout.json';
+export const COUNTRYSIDE_VEGETATION_MASK =
+  'terrain/countryside/terrain_countryside_VegetationMask.png';
 
 /** Where the player stands: the middle of the shooting ground, looking north. */
 export const DEFAULT_STAND = { x: 0, z: 40, yaw: 0, pitch: -0.04 };
@@ -22,6 +28,8 @@ export async function setupLighting(engine: Engine): Promise<LightingSystem> {
 export interface PreviewVenueOptions {
   /** Load the countryside range layout (US-1.2). Default true. */
   layout?: boolean;
+  /** Load dense vegetation: grass, trees, bushes (US-1.3). Default true. */
+  vegetation?: boolean;
 }
 
 /**
@@ -52,6 +60,17 @@ export async function loadPreviewVenue(
   engine.rig.setYawPitch(DEFAULT_STAND.yaw, DEFAULT_STAND.pitch);
   if (options.layout !== false) {
     await loadVenueLayout(engine, terrainSystem, COUNTRYSIDE_LAYOUT);
+  }
+  if (options.vegetation !== false) {
+    if (!engine.systems.get<WindSystem>('wind')) await engine.systems.add(new WindSystem());
+    const mask = await loadVegetationMask(engine.assets, COUNTRYSIDE_VEGETATION_MASK);
+    const grass =
+      engine.systems.get<GrassSystem>('grass') ?? (await engine.systems.add(new GrassSystem()));
+    grass.load(terrainSystem, mask);
+    const trees =
+      engine.systems.get<TreeScatterSystem>('tree-scatter') ??
+      (await engine.systems.add(new TreeScatterSystem()));
+    await trees.load(terrainSystem, mask);
   }
   return terrainSystem;
 }

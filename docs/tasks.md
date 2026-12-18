@@ -182,19 +182,30 @@ _This epic comes first because every other epic depends on it._
 - **Dep:** T-12.3.3, T-1.1.8.
 - **Assets builder:** `tools/blender/scripts/build_range_assets.py` (reproducible in Blender 5.3, exports GLBs + procedural texture sources).
 
-### US-1.3: Dense vegetation `[M1]`
+### US-1.3: Dense vegetation `[M1]` ✅ Done (2026-12-18)
 
-- [ ] **T-1.3.1** Write an instanced grass system (`InstancedMesh`) in chunks around the camera (Dev). _10h_
-- [ ] **T-1.3.2** Write a grass shader with a wind sway vertex animation and fake translucency (Dev). _6h_
-- [ ] **T-1.3.3** Add a grass density map so grass is excluded from paths and stand areas (Dev). _3h_
-- [ ] **T-1.3.4** Fade grass out with distance and dither it to avoid hard edges (Dev). _2h_
-- [ ] **T-1.3.5** Source or model 3–5 tree species with LOD0–LOD2 (Art). _16h_
-- [ ] **T-1.3.6** Generate tree impostors (octahedral or billboard) for the far distance (Art/Dev). _8h_
-- [ ] **T-1.3.7** Write a tree and bush scatter system (Poisson disk, driven by a mask) (Dev). _5h_
-- [ ] **T-1.3.8** Write the foliage material: alpha-to-coverage, two-sided, translucency, wind on branches (Dev). _6h_
-- [ ] **T-1.3.9** Write the global `WindSystem` (direction, strength, gust noise) as shared uniforms (Dev). _3h_
-- [ ] **T-1.3.10** Profile and tune the density budget for each quality preset (Dev). _3h_
+- [x] **T-1.3.1** Write an instanced grass system (`InstancedMesh`) in chunks around the camera (Dev). _10h_
+  - `GrassSystem` (`src/environment/vegetation/GrassSystem.ts`): 25 × 16 m chunk pool (5×5 grid) follows the camera cell; each chunk is one `InstancedMesh` of single-quad blades with deterministic per-cell positions from a cell hash. Chunks rebuild only when the camera crosses a 16 m boundary.
+- [x] **T-1.3.2** Write a grass shader with a wind sway vertex animation and fake translucency (Dev). _6h_
+  - `GrassMaterial` (`MeshStandardMaterial` + `onBeforeCompile`): height-weighted wind bend along `uWindDirection` using shared uniforms, cross-wind flutter, per-blade tint, fake translucent rim term.
+- [x] **T-1.3.3** Add a grass density map so grass is excluded from paths and stand areas (Dev). _3h_
+  - `scripts/generate-vegetation.ts` (`npm run vegetation:generate`) writes `terrain_countryside_VegetationMask.png` 512² RGBA: R grass / G tree / B bush; grass excluded from gravel/dirt paths, steep rock and structure/prop footprints from `layout.json`. `VegetationMask` samples bilinearly; unit tests check station/path exclusion and ring density.
+- [x] **T-1.3.4** Fade grass out with distance and dither it to avoid hard edges (Dev). _2h_
+  - Fragment shader discards with interleaved-gradient dithering between `uGrassFadeStart`/`uGrassFadeEnd`, tuned per quality preset.
+- [x] **T-1.3.5** Source or model 3–5 tree species with LOD0–LOD2 (Art). _16h_
+  - Blender script `tools/blender/scripts/build_vegetation_assets.py` builds four trees (`veg_tree_oak`, `veg_tree_birch`, `veg_tree_poplar`, `veg_tree_pine`) plus `veg_bush_hawthorn`, each with LOD0–LOD2 and procedural PBR bark/leaf texture sets (leaf cards have alpha). Exported GLBs: 5, ~5.7 MB optimized with Meshopt + WebP.
+- [x] **T-1.3.6** Generate tree impostors (octahedral or billboard) for the far distance (Art/Dev). _8h_
+  - 256×512 RGBA billboard silhouettes per tree species in `assets-src/veg/impostors/` (WebP output), used by `Sprite` LOD at 180 m and an instanced camera-facing billboard ring (235–430 m) with a custom vertex shader.
+- [x] **T-1.3.7** Write a tree and bush scatter system (Poisson disk, driven by a mask) (Dev). _5h_
+  - `PoissonScatter.ts` (Bridson Poisson-disk with mask acceptance, seeded/deterministic) and `TreeScatterSystem.ts` scatter near LOD trees (84 m ring, 0/45/110 m LODs), far billboards and bushes; 15 hand-placed T-1.3.5 trees sit close to the range behind the firing line and on the flanks, outside the trap/skeet shooting lanes and structures. Unit tests verify determinism/min-distance/mask; e2e checks close range trees.
+- [x] **T-1.3.8** Write the foliage material: alpha-to-coverage, two-sided, translucency, wind on branches (Dev). _6h_
+  - `FoliageMaterial.ts` clones GLTF materials; leaf materials set `alphaTest 0.35`, `alphaToCoverage`, `DoubleSide`, no alpha blend; bark/leaf get height-weighted wind sway + leaf flutter and a view-angle translucency approximation.
+- [x] **T-1.3.9** Write the global `WindSystem` (direction, strength, gust noise) as shared uniforms (Dev). _3h_
+  - `WindSystem` registered in `Game`; shared uniforms `uWindTime/uWindDirection/uWindStrength/uWindGust`; compass direction, speed, bounded deterministic `gustAt()`, debug **Wind** folder.
+- [x] **T-1.3.10** Profile and tune the density budget for each quality preset (Dev). _3h_
+  - `VegetationBudget.ts`: low/medium/high/ultra grass budgets (20k/50k/**100k**/140k blades), fade ranges, near trees (20/45/70/90), far billboards (90/160/260/380) and bushes (16/32/48/60); `custom` → high. Debug **Grass**/**Trees** folders monitor active counts. Local High screenshot: 166–257 draw calls, ~535–635k tris.
 - **Dep:** T-1.1.8.
+- **Docs:** [`docs/vegetation.md`](./vegetation.md); e2e runtime test `tests/e2e/vegetation.spec.ts`.
 
 ### US-1.4: Distant scenery & skyline `[M1]`
 

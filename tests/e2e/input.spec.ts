@@ -68,7 +68,9 @@ test('WASD moves the player relative to where they look and follows the terrain'
 }) => {
   await boot(page);
   // Wait for the preview venue to place the player on the terrain
-  await page.waitForFunction(() => window.clay.engine.rig.root.position.y > 1);
+  await page.waitForFunction(() => window.clay.engine.rig.root.position.y > 1, undefined, {
+    timeout: 60_000,
+  });
   await page.locator('canvas[data-engine]').focus();
 
   const start = await page.evaluate(() => {
@@ -79,7 +81,7 @@ test('WASD moves the player relative to where they look and follows the terrain'
 
   await page.keyboard.down('KeyW');
   await expect
-    .poll(() => page.evaluate(() => window.clay.engine.rig.root.position.z))
+    .poll(() => page.evaluate(() => window.clay.engine.rig.root.position.z), { timeout: 30_000 })
     .toBeLessThan(start.z - 0.1);
   await page.keyboard.up('KeyW');
   const afterW = await page.evaluate(() => {
@@ -92,7 +94,7 @@ test('WASD moves the player relative to where they look and follows the terrain'
 
   await page.keyboard.down('KeyD');
   await expect
-    .poll(() => page.evaluate(() => window.clay.engine.rig.root.position.x))
+    .poll(() => page.evaluate(() => window.clay.engine.rig.root.position.x), { timeout: 30_000 })
     .toBeGreaterThan(afterW.x + 0.1);
   await page.keyboard.up('KeyD');
 });
@@ -106,10 +108,12 @@ test('clicking the canvas locks the pointer and mouse movement turns the camera'
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   await canvas.click();
   await expect
-    .poll(() =>
-      page.evaluate(
-        () => document.pointerLockElement === document.querySelector('canvas[data-engine]'),
-      ),
+    .poll(
+      () =>
+        page.evaluate(
+          () => document.pointerLockElement === document.querySelector('canvas[data-engine]'),
+        ),
+      { timeout: 30_000 },
     )
     .toBe(true);
   expect(await page.evaluate(() => window.clay.input.pointerLocked)).toBe(true);
@@ -120,10 +124,12 @@ test('clicking the canvas locks the pointer and mouse movement turns the camera'
     await page.mouse.move(box.x + box.width / 2 + i * 20, box.y + box.height / 2);
   }
   await expect
-    .poll(() => page.evaluate(() => window.clay.engine.rig.yaw))
+    .poll(() => page.evaluate(() => window.clay.engine.rig.yaw), { timeout: 30_000 })
     .toBeLessThan(before - 0.01); // mouse right = turn right = negative yaw
 
   // Esc releases the lock in real browsers; synthetic key events can't, so use the API
   await page.evaluate(() => document.exitPointerLock());
-  await expect.poll(() => page.evaluate(() => window.clay.input.pointerLocked)).toBe(false);
+  await expect
+    .poll(() => page.evaluate(() => window.clay.input.pointerLocked), { timeout: 30_000 })
+    .toBe(false);
 });

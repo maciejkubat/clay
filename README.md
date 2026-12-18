@@ -118,6 +118,16 @@ The countryside venue loads its static range from [`assets-src/venues/countrysid
 - Source models/textures are built by [`tools/blender/scripts/build_range_assets.py`](tools/blender/scripts/build_range_assets.py), then `npm run assets:optimize` writes the optimized GLBs to `public/assets/`.
 - Layout files are validated by `parseLayout()` against `schemas/venue-layout.schema.json`; gameplay metadata lives in each item's `props` (`userData`).
 
+## Dense vegetation (US-1.3)
+
+Grass, trees, bushes and wind live in `src/environment/vegetation/`:
+
+- **Wind:** `WindSystem` (registered in `Game`) owns shared uniforms (`uWindTime`, `uWindDirection`, `uWindStrength`, `uWindGust`); debug **Wind** folder tunes direction/speed/gusts.
+- **Grass:** `GrassSystem` draws 100k instanced blades on High in 25 camera-following 16 m chunks, filtered by `terrain/countryside/terrain_countryside_VegetationMask.png` (R grass / G tree / B bush) and dithered out with distance. Shader adds wind sway and a translucency rim.
+- **Trees:** four Blender-built species (oak, birch, poplar, pine) plus hawthorn bush with LOD0–LOD2, billboard impostors and instanced far billboards; foliage materials use alpha-to-coverage, two-sided cutout, wind and translucency. `TreeScatterSystem` uses masked Poisson-disk scatter.
+- **Regenerate:** `npm run vegetation:generate` (mask from splat/height/layout) and `npm run assets:optimize`; tree GLBs/impostors come from `tools/blender/scripts/build_vegetation_assets.py`.
+- **Budgets:** `VegetationBudget.ts` scales blade/tree/bush counts for Low/Medium/High/Ultra. See [`docs/vegetation.md`](docs/vegetation.md).
+
 ## Lighting
 
 Physically based lighting (`src/rendering/lighting/`, US-2.1) comes from an HDR sky (`LightingSystem.loadSky()`):

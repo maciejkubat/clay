@@ -1,7 +1,7 @@
 {
   "$schema": "../../../../schemas/asset-manifest.schema.json",
   "id": "countryside",
-  "version": 2,
+  "version": 3,
   "preload": [
     {
       "key": "terrain",
@@ -101,6 +101,66 @@
       "type": "binary",
       "url": "terrain/layers/terrain_rock/terrain_rock_ORM.webp",
       "bytes": 591010
+    },
+    {
+      "key": "terrain.vegetation_mask",
+      "type": "binary",
+      "url": "terrain/countryside/terrain_countryside_VegetationMask.png",
+      "bytes": 593694
+    },
+    {
+      "key": "veg.tree_oak",
+      "type": "gltf",
+      "url": "veg/veg_tree_oak/veg_tree_oak.glb",
+      "bytes": 1259700
+    },
+    {
+      "key": "veg.tree_birch",
+      "type": "gltf",
+      "url": "veg/veg_tree_birch/veg_tree_birch.glb",
+      "bytes": 1039992
+    },
+    {
+      "key": "veg.tree_poplar",
+      "type": "gltf",
+      "url": "veg/veg_tree_poplar/veg_tree_poplar.glb",
+      "bytes": 1253744
+    },
+    {
+      "key": "veg.tree_pine",
+      "type": "gltf",
+      "url": "veg/veg_tree_pine/veg_tree_pine.glb",
+      "bytes": 1110168
+    },
+    {
+      "key": "veg.bush_hawthorn",
+      "type": "gltf",
+      "url": "veg/veg_bush_hawthorn/veg_bush_hawthorn.glb",
+      "bytes": 1236924
+    },
+    {
+      "key": "veg.impostor_oak",
+      "type": "texture",
+      "url": "veg/impostors/veg_tree_oak_impostor_BaseColor.webp",
+      "bytes": 25290
+    },
+    {
+      "key": "veg.impostor_birch",
+      "type": "texture",
+      "url": "veg/impostors/veg_tree_birch_impostor_BaseColor.webp",
+      "bytes": 17672
+    },
+    {
+      "key": "veg.impostor_poplar",
+      "type": "texture",
+      "url": "veg/impostors/veg_tree_poplar_impostor_BaseColor.webp",
+      "bytes": 11240
+    },
+    {
+      "key": "veg.impostor_pine",
+      "type": "texture",
+      "url": "veg/impostors/veg_tree_pine_impostor_BaseColor.webp",
+      "bytes": 20082
     }
   ],
   "lazy": []
