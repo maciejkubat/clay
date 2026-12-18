@@ -5,14 +5,30 @@ import prettier from 'eslint-config-prettier';
 import globals from 'globals';
 
 export default tseslint.config(
-  { ignores: ['dist/', 'coverage/', 'public/', 'node_modules/'] },
+  {
+    ignores: [
+      'dist/',
+      'dist-e2e/',
+      'coverage/',
+      'public/',
+      'node_modules/',
+      'test-results/',
+      'playwright-report/',
+      '.wrangler/',
+    ],
+  },
 
   js.configs.recommended,
   ...tseslint.configs.recommendedTypeChecked,
   {
     languageOptions: {
       parserOptions: {
-        project: ['./tsconfig.json', './tsconfig.node.json'],
+        project: [
+          './tsconfig.json',
+          './tsconfig.test.json',
+          './tsconfig.node.json',
+          './tsconfig.e2e.json',
+        ],
         tsconfigRootDir: import.meta.dirname,
       },
     },
@@ -36,7 +52,7 @@ export default tseslint.config(
 
   // Node tooling (configs, scripts)
   {
-    files: ['*.config.{js,ts}', 'scripts/**/*.{js,ts}'],
+    files: ['*.config.{js,ts}', 'scripts/**/*.{js,ts}', 'tests/**/*.ts'],
     languageOptions: { globals: globals.node },
   },
 

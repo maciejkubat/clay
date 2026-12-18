@@ -1,5 +1,9 @@
 dist
 coverage
+dist-e2e
+test-results
+playwright-report
+.wrangler
 node_modules
 public/assets
 package-lock.json

@@ -9,9 +9,10 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), 'VITE_');
   // Compile-time flag: debug tools are only bundled when true (dev server, tests, or
   // VITE_DEBUG=true). Production builds drop them entirely.
+  // 'e2e' is an optimized build that keeps the debug test harness, for Playwright
   const debug = env.VITE_DEBUG
     ? env.VITE_DEBUG === 'true'
-    : mode === 'development' || mode === 'test';
+    : mode === 'development' || mode === 'test' || mode === 'e2e';
 
   return {
     resolve: {
@@ -32,6 +33,10 @@ export default defineConfig(({ mode }) => {
       __DEBUG__: JSON.stringify(debug),
     },
     build: {
+      outDir: mode === 'e2e' ? 'dist-e2e' : 'dist',
+      // Hashed build output (cached forever). /assets/ is reserved for game assets from
+      // public/assets, which keep stable URLs and a short cache (see public/_headers)
+      assetsDir: 'static',
       target: 'es2022',
       sourcemap: mode !== 'production',
       // three.js alone is ~700 kB minified; warn only on unexpectedly large chunks
@@ -44,7 +49,14 @@ export default defineConfig(({ mode }) => {
       coverage: {
         provider: 'v8',
         include: ['src/**/*.ts'],
-        exclude: ['src/**/*.test.ts', 'src/**/testBackends.ts', 'src/main.ts', 'src/vite-env.d.ts'],
+        exclude: [
+          'src/**/*.test.ts',
+          'src/**/testBackends.ts',
+          'src/test-utils/**',
+          'src/debug/testScenes/**',
+          'src/main.ts',
+          'src/vite-env.d.ts',
+        ],
         reporter: ['text', 'html'],
       },
     },

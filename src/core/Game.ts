@@ -21,7 +21,11 @@ export class Game {
       context: this,
       states: createStates(),
       transitions: GAME_STATE_TRANSITIONS,
-      onTransition: (from, to) => this.engine.events.emit('state:change', { from, to }),
+      onTransition: (from, to) => {
+        // Exposed on <html data-game-state> for CSS and browser smoke tests
+        document.documentElement.dataset.gameState = to;
+        this.engine.events.emit('state:change', { from, to });
+      },
     });
 
     // States update before gameplay systems in each fixed step and frame
@@ -52,7 +56,8 @@ export class Game {
 function createStates(): StateDefinitions<GameStatePayloads, Game> {
   return {
     boot: {
-      // Capability checks and settings load will go here (T-12.6.1, T-12.7.x)
+      // Capabilities are checked in main.ts before the engine exists (T-12.6.1).
+      // Settings load will go here (T-12.7.x)
       enter: (game) => game.states.transition('menu'),
     },
     menu: {},

@@ -1,0 +1,230 @@
+# CI/CD (T-12.6.2, T-12.6.3)
+#
+#   checks   lint, format, typecheck, unit tests + coverage     (every push / PR)
+#   build    production build, uploaded as an artifact         (every push / PR)
+#   browser  visual regression, perf benchmark, smoke tests    (every push / PR)
+#   deploy   Cloudflare Pages: production for main, preview URL for PRs and other branches
+#
+# Deploy needs repository secrets CLOUDFLARE_API_TOKEN (Account > Cloudflare Pages > Edit) and
+# CLOUDFLARE_ACCOUNT_ID. Without them the deploy job is skipped with a notice.
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      update-perf-baseline:
+        description: Record a new perf baseline for the CI runner (uploaded as an artifact)
+        type: boolean
+        default: false
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  HUSKY: 0 # no Git hooks in CI
+  CF_PAGES_PROJECT: clay
+
+jobs:
+  checks:
+    name: Lint, typecheck, unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm run typecheck
+      - run: npm run coverage
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage
+          path: coverage/
+          retention-days: 14
+
+  build:
+    name: Production build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          lfs: true # game assets in public/assets are stored in Git LFS
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx vite build
+      - name: Upload build
+        uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist/
+          retention-days: 7
+
+  browser:
+    name: Browser tests (visual, perf, smoke)
+    # Windows: the committed screenshot baselines are *-win32.png (SwiftShader rendering)
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      PERF_BASELINE_KEY: ci-windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      # Chrome and Edge are preinstalled on the runner; Firefox and WebKit come from Playwright
+      - run: npx playwright install firefox webkit
+      - name: Visual regression
+        run: npm run test:visual
+      - name: Smoke tests (Chrome, Edge, Firefox, WebKit, mobile emulation)
+        if: success() || failure()
+        run: npm run test:smoke
+      - name: Performance benchmark
+        if: (success() || failure()) && !inputs.update-perf-baseline
+        # Skips (passes) until a baseline for this runner is committed; see README "Testing"
+        run: npm run test:perf
+      - name: Record perf baseline
+        if: inputs.update-perf-baseline
+        run: npm run test:perf:update
+      - name: Upload perf baseline
+        if: inputs.update-perf-baseline
+        uses: actions/upload-artifact@v7
+        with:
+          name: perf-baseline
+          path: tests/perf/baseline.json
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14
+
+  deploy:
+    name: Deploy to Cloudflare Pages
+    needs: [checks, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Secrets aren't available to PRs from forks, so only deploy same-repo branches
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    permissions:
+      contents: read
+      deployments: write
+      pull-requests: write
+    environment:
+      name: ${{ github.ref == 'refs/heads/main' && 'production' || 'preview' }}
+      url: ${{ steps.deploy.outputs.deployment-url }}
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      BRANCH: ${{ github.head_ref || github.ref_name }}
+    steps:
+      - name: Check Cloudflare secrets
+        id: secrets
+        shell: bash
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::notice title=Deploy skipped::Add CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID repository secrets to enable Cloudflare Pages deploys."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v7
+        if: steps.secrets.outputs.ready == 'true'
+      - uses: actions/setup-node@v7
+        if: steps.secrets.outputs.ready == 'true'
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+        if: steps.secrets.outputs.ready == 'true'
+      - name: Download build
+        if: steps.secrets.outputs.ready == 'true'
+        uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist
+
+      - name: Create Pages project on first deploy
+        if: steps.secrets.outputs.ready == 'true'
+        shell: bash
+        run: |
+          # Cloudflare answers "A project with this name already exists" after the first run
+          if out=$(npx wrangler pages project create "$CF_PAGES_PROJECT" --production-branch=main 2>&1); then
+            echo "$out"
+          elif grep -qi "already exists" <<< "$out"; then
+            echo "Pages project '$CF_PAGES_PROJECT' already exists"
+          else
+            echo "$out"
+            exit 1
+          fi
+
+      - name: Deploy
+        id: deploy
+        if: steps.secrets.outputs.ready == 'true'
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          # Uses the wrangler version from package-lock.json (already installed by npm ci)
+          command: >-
+            pages deploy dist
+            --project-name=${{ env.CF_PAGES_PROJECT }}
+            --branch=${{ env.BRANCH }}
+            --commit-hash=${{ github.event.pull_request.head.sha || github.sha }}
+            --commit-dirty=true
+
+      - name: Check deployed headers
+        if: steps.secrets.outputs.ready == 'true'
+        run: npm run deploy:check -- "${{ steps.deploy.outputs.deployment-url }}"
+
+      - name: Comment preview URL on the PR
+        if: steps.secrets.outputs.ready == 'true' && github.event_name == 'pull_request'
+        uses: actions/github-script@v9
+        env:
+          DEPLOY_URL: ${{ steps.deploy.outputs.deployment-url }}
+          ALIAS_URL: ${{ steps.deploy.outputs.pages-deployment-alias-url }}
+        with:
+          script: |
+            const marker = '<!-- clay-preview -->';
+            const sha = context.payload.pull_request.head.sha.slice(0, 7);
+            const body = [
+              marker,
+              '### 🎯 Preview deployed to Cloudflare Pages',
+              '',
+              `| | |`,
+              `|---|---|`,
+              `| This commit (\`${sha}\`) | ${process.env.DEPLOY_URL} |`,
+              `| Branch (always latest) | ${process.env.ALIAS_URL || '—'} |`,
+            ].join('\n');
+            const { owner, repo } = context.repo;
+            const issue_number = context.issue.number;
+            const comments = await github.paginate(github.rest.issues.listComments, { owner, repo, issue_number });
+            const existing = comments.find((c) => c.body?.includes(marker));
+            if (existing) {
+              await github.rest.issues.updateComment({ owner, repo, comment_id: existing.id, body });
+            } else {
+              await github.rest.issues.createComment({ owner, repo, issue_number, body });
+            }

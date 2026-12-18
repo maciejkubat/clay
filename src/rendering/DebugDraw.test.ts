@@ -63,6 +63,9 @@ describe('DebugDraw', () => {
     expect(drawn(draw, false)).toBe(0);
     const xray = draw.object.children[1] as LineSegments;
     expect((xray.material as { depthTest: boolean }).depthTest).toBe(false);
+    // Regression: depth-tested lines must write depth so later opaque objects don't cover them
+    const depth = draw.object.children[0] as LineSegments;
+    expect((depth.material as { depthWrite: boolean }).depthWrite).toBe(true);
   });
 
   it('builds shapes with the expected number of segments', () => {

@@ -53,7 +53,9 @@ class SegmentBatch {
     const material = new LineBasicMaterial({
       vertexColors: true,
       depthTest: !xray,
-      depthWrite: false,
+      // Depth-tested lines must write depth, or opaque objects drawn later (the ground)
+      // paint over them
+      depthWrite: !xray,
       transparent: xray,
       toneMapped: false,
     });

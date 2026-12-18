@@ -1,0 +1,9 @@
+{
+  // Browser tests (Playwright): run in Node, evaluate code in the page (DOM types)
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": ["node"]
+  },
+  "include": ["tests", "playwright.config.ts", "src/vite-env.d.ts"],
+  "exclude": []
+}

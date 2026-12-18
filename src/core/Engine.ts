@@ -82,7 +82,7 @@ export class Engine {
       {
         fixedUpdate: (dt) => this.systems.fixedUpdate(dt),
         update: (dt, alpha) => this.systems.update(dt, alpha),
-        render: () => this.render(),
+        render: () => this.renderFrame(),
       },
       options.loop,
     );
@@ -115,7 +115,11 @@ export class Engine {
     this.renderer.setAnimationLoop(null);
   }
 
-  private render(): void {
+  /**
+   * Draws one frame (debug-draw flush + scene render). Called by the loop every frame; call it
+   * directly to render a stopped engine, e.g. in visual regression tests.
+   */
+  renderFrame(): void {
     this.debugDraw.update(this.loop.frameDelta);
     this.renderer.info.reset();
     this.renderer.render(this.scene, this.rig.activeCamera);
