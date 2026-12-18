@@ -229,7 +229,8 @@ _This epic comes first because every other epic depends on it._
 ### US-1.6: Ambient life & details `[M2]`
 
 - [ ] **T-1.6.1** Model a windsock and flags and animate them from `WindSystem` (vertex shader or cloth approximation) (Art/Dev). _5h_
-- [ ] **T-1.6.2** Add spent shell ejection physics with pooling and a lifetime cap (Dev). _3h_
+- [x] **T-1.6.2** Add spent shell ejection physics with pooling and a lifetime cap (Dev). _3h_
+  - `SpentShellSystem` (`src/gameplay/SpentShellSystem.ts`, registered as `game.spentShells`): listens for `weapon:eject` from the shotgun `eject` clip, spawns 12-gauge hulls (red plastic hull + brass base) from the receiver with deterministic ejection velocity/spin, simulates gravity + drag + tumble + terrain bounce (restitution 0.3, ground friction 0.58) at 120 Hz, and settles casings flat on `TerrainSystem.getHeightAt()`. Uses `ObjectPool` (max 24, prewarm 8); oldest resting casing is recycled when full. Lifetime cap 30 s with 1.5 s scale-out fade before returning to pool. Debug **Shells** folder monitors active/resting/free/spawned/pool size and has a test eject button. Unit tests cover fall/bounce/settle, pooling cap/recycling, fade/lifetime and empty ejections; e2e weapon test verifies 2 casings settle near the stand after reload.
 - [ ] **T-1.6.3** Add ambient particle systems (dust motes, pollen, leaves) configured per venue (Dev). _4h_
 - [ ] **T-1.6.4** Add birds flying in the far distance (boids, flocks of instanced meshes) (Dev). _5h_
 

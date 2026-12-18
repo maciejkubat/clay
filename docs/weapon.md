@@ -43,6 +43,18 @@ barrels/fore-end).
   the sway pivot. Debug **Weapon** folder shows loaded state, current clip, clips, sway X/Y,
   move speed, and scale controls.
 
+## Spent shell casings (T-1.6.2)
+
+When the reload sequence starts its `eject` clip, `WeaponSystem` emits `weapon:eject` with
+the number of spent shells. `SpentShellSystem` (`game.spentShells`) spawns them from the
+receiver with deterministic right/up/back velocity and spin, simulates gravity, drag,
+tumbling, terrain bounces and settling on the terrain height at 120 Hz, and draws them in
+the world (red hull + brass base, shadowed). Casings come from an `ObjectPool` capped at 24
+(prewarmed 8; oldest resting casing recycled when full) and have a 30 s lifetime with a
+1.5 s scale-out fade before pooling. Debug **Shells** shows active/resting/free/spawned
+counts and has an eject-test button. Hulls are rendered at **2× real-world scale**
+(`SHELL_VISUAL_SCALE = 2`) for readability; the resting height scales with them.
+
 ## Verification
 
 - `src/gameplay/WeaponAnimator.test.ts` — state machine, loop/one-shot/finished/hold behavior,

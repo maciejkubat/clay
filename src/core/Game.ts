@@ -1,6 +1,7 @@
 import { WindSystem } from '@environment/vegetation/WindSystem';
 import { PlayerLook } from '@gameplay/PlayerLook';
 import { PlayerMovement } from '@gameplay/PlayerMovement';
+import { SpentShellSystem } from '@gameplay/SpentShellSystem';
 import { WeaponSystem } from '@gameplay/WeaponSystem';
 import { ControlsPanel } from '@ui/ControlsPanel';
 import { config } from './config';
@@ -29,12 +30,15 @@ export class Game {
   readonly input: InputManager;
   /** First-person over-and-under shotgun view model (US-3.1). */
   readonly weapon: WeaponSystem;
+  /** Pooled spent shell casings ejected from the shotgun (T-1.6.2). */
+  readonly spentShells: SpentShellSystem;
   readonly controlsPanel: ControlsPanel;
 
   constructor(options: GameOptions) {
     this.engine = new Engine(options);
     this.input = new InputManager();
     this.weapon = new WeaponSystem();
+    this.spentShells = new SpentShellSystem();
     this.controlsPanel = new ControlsPanel({ showOpenButton: options.controlsButton ?? true });
     this.states = new StateMachine<GameStatePayloads, Game>({
       context: this,
@@ -58,6 +62,7 @@ export class Game {
     void this.engine.systems.add(new WindSystem());
     void this.engine.systems.add(new PlayerMovement());
     void this.engine.systems.add(new PlayerLook());
+    void this.engine.systems.add(this.spentShells);
     void this.engine.systems.add(this.weapon);
     void this.engine.systems.add(this.controlsPanel);
 

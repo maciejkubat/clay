@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import type { Game } from '../../src/core/Game';
+import { SHELL_REST_HEIGHT } from '../../src/gameplay/SpentShellSystem';
 
 declare global {
   interface Window {
@@ -140,5 +141,34 @@ test('loads the first-person shotgun view model and animation state machine', as
     undefined,
     { timeout: 60_000 },
   );
+
+  // T-1.6.2: the two spent hulls are ejected from the open action, fall and settle near the
+  // stand, staying active in the pooled shell system.
+  await page.waitForFunction(() => window.clay.spentShells.restingCount >= 2, undefined, {
+    timeout: 60_000,
+  });
+  const casings = await page.evaluate(() => {
+    const terrain = window.clay.engine.systems.get('terrain') as
+      { getHeightAt(x: number, z: number): number } | undefined;
+    const out: { x: number; y: number; z: number; ground: number }[] = [];
+    window.clay.spentShells.object?.traverse((object) => {
+      if (object.name === 'SpentShell' && object.visible) {
+        const p = object.position;
+        out.push({
+          x: p.x,
+          y: p.y,
+          z: p.z,
+          ground: terrain ? terrain.getHeightAt(p.x, p.z) : 0,
+        });
+      }
+    });
+    return { active: window.clay.spentShells.activeCount, casings: out };
+  });
+  expect(casings.active).toBeGreaterThanOrEqual(2);
+  expect(casings.casings.length).toBeGreaterThanOrEqual(2);
+  for (const casing of casings.casings) {
+    expect(casing.y - casing.ground).toBeCloseTo(SHELL_REST_HEIGHT, 2);
+    expect(Math.hypot(casing.x, casing.z - 40)).toBeLessThan(10);
+  }
   expect(errors).toEqual([]);
 });
