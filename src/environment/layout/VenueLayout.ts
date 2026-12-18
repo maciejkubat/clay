@@ -133,9 +133,19 @@ export function buildLodInstance(
   const levels: { mesh: Object3D; level: number }[] = [];
   source.traverse((object) => {
     const match = LOD_SUFFIX.exec(object.name);
-    if (match && (object as { isMesh?: boolean }).isMesh) {
-      levels.push({ mesh: object, level: Number(match[1]) });
+    if (!match) return;
+    // A multi-material glTF mesh can be a Group named `_LOD<n>`: keep the outermost
+    // matching object (skip children that are already inside a matching LOD node).
+    let parent = object.parent;
+    let nested = false;
+    while (parent) {
+      if (LOD_SUFFIX.test(parent.name)) {
+        nested = true;
+        break;
+      }
+      parent = parent.parent;
     }
+    if (!nested) levels.push({ mesh: object, level: Number(match[1]) });
   });
   if (levels.length === 0) return source;
 
