@@ -55,13 +55,9 @@ export async function decodeVegetationMask(
     bitmap.close();
     throw new Error('Vegetation mask must be square');
   }
-  const canvas =
-    typeof OffscreenCanvas !== 'undefined'
-      ? new OffscreenCanvas(resolution, resolution)
-      : Object.assign(document.createElement('canvas'), {
-          width: resolution,
-          height: resolution,
-        });
+  const canvas = document.createElement('canvas');
+  canvas.width = resolution;
+  canvas.height = resolution;
   const ctx = canvas.getContext('2d', { willReadFrequently: true });
   if (!ctx) {
     bitmap.close();
