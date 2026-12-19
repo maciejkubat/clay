@@ -61,8 +61,9 @@ describe('VegetationMask', () => {
     // Open field has grass, no trees at the centre
     expect(mask.sample(-30, 30, 'grass')).toBeGreaterThan(0.4);
     expect(mask.sample(0, 0, 'tree')).toBeLessThan(0.05);
-    // Station 3 footprint and the gravel path are excluded from grass
-    expect(mask.sample(0, 40, 'grass')).toBeLessThan(0.35);
+    // Station 3 / bench footprints and the gravel path are fully excluded from grass
+    expect(mask.sample(0, 40, 'grass')).toBeLessThan(0.02);
+    expect(mask.sample(-9.4, 43.2, 'grass')).toBeLessThan(0.02);
     expect(mask.sample(10, 90, 'grass')).toBeLessThan(0.3);
     // There is a tree/bush ring somewhere in the hills around the field
     let maxTree = 0;

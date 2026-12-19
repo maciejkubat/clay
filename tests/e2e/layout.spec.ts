@@ -35,11 +35,17 @@ test('loads the countryside range layout onto the terrain', async ({ page }) => 
     const system = window.clay.engine.systems.get<VenueLayoutSystem>('venue-layout')!;
     let lods = 0;
     let meshes = 0;
+    let shadowCasters = 0;
+    let shadowReceivers = 0;
     let debris = 0;
     system.object!.traverse((object) => {
       const entry = object as typeof object & { isLOD?: boolean; isMesh?: boolean };
       if (entry.isLOD) lods++;
-      if (entry.isMesh) meshes++;
+      if (entry.isMesh) {
+        meshes++;
+        if (object.castShadow) shadowCasters++;
+        if (object.receiveShadow) shadowReceivers++;
+      }
       if (object.userData.kind === 'debris_scatter') debris++;
     });
     const terrain = window.clay.engine.systems.get<TerrainSystem>('terrain')!;
@@ -50,6 +56,8 @@ test('loads the countryside range layout onto the terrain', async ({ page }) => 
       count: system.itemCount,
       lods,
       meshes,
+      shadowCasters,
+      shadowReceivers,
       debris,
       trapHouse: trapHouse
         ? {
@@ -65,6 +73,8 @@ test('loads the countryside range layout onto the terrain', async ({ page }) => 
   expect(info.count).toBeGreaterThan(50);
   expect(info.lods).toBeGreaterThan(10);
   expect(info.meshes).toBeGreaterThan(50);
+  expect(info.shadowCasters).toBe(info.meshes);
+  expect(info.shadowReceivers).toBe(info.meshes);
   expect(info.debris).toBeGreaterThan(10);
   expect(info.trapHouse).toBeDefined();
   expect(info.trapHouse!.x).toBeCloseTo(0, 5);
