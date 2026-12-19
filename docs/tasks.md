@@ -187,9 +187,9 @@ _This epic comes first because every other epic depends on it._
 - [x] **T-1.3.1** Write an instanced grass system (`InstancedMesh`) in chunks around the camera (Dev). _10h_
   - `GrassSystem` (`src/environment/vegetation/GrassSystem.ts`): 25 × 16 m chunk pool (5×5 grid) follows the camera cell; each chunk is one `InstancedMesh` of single-quad blades with deterministic per-cell positions from a cell hash. Chunks rebuild only when the camera crosses a 16 m boundary.
 - [x] **T-1.3.2** Write a grass shader with a wind sway vertex animation and fake translucency (Dev). _6h_
-  - `GrassMaterial` (`MeshStandardMaterial` + `onBeforeCompile`): height-weighted wind bend along `uWindDirection` using shared uniforms, cross-wind flutter, per-blade tint, fake translucent rim term.
+  - `GrassMaterial` (`MeshStandardMaterial` + `onBeforeCompile`): height-weighted wind bend along `uWindDirection` using shared uniforms, cross-wind flutter, per-blade tint, fake translucent rim term. Grass chunks cast and receive CSM shadows; a wind-matched `MeshDepthMaterial` keeps shadows swaying with the blades.
 - [x] **T-1.3.3** Add a grass density map so grass is excluded from paths and stand areas (Dev). _3h_
-  - `scripts/generate-vegetation.ts` (`npm run vegetation:generate`) writes `terrain_countryside_VegetationMask.png` 512² RGBA: R grass / G tree / B bush; grass excluded from gravel/dirt paths, steep rock and structure/prop footprints from `layout.json`. `VegetationMask` samples bilinearly; unit tests check station/path exclusion and ring density.
+  - `scripts/generate-vegetation.ts` (`npm run vegetation:generate`) writes `terrain_countryside_VegetationMask.png` 1024² RGBA (1 m/texel): R grass / G tree / B bush; grass excluded from gravel/dirt paths, steep rock and structure/prop footprints from `layout.json` with a safety margin so bilinear sampling leaves zero grass at stations/benches/fences (no blades poking through meshes). `VegetationMask` samples bilinearly; unit tests check station/bench/path exclusion and ring density.
 - [x] **T-1.3.4** Fade grass out with distance and dither it to avoid hard edges (Dev). _2h_
   - Fragment shader discards with interleaved-gradient dithering between `uGrassFadeStart`/`uGrassFadeEnd`, tuned per quality preset.
 - [x] **T-1.3.5** Source or model 3–5 tree species with LOD0–LOD2 (Art). _16h_
