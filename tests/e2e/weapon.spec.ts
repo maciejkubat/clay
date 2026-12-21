@@ -20,7 +20,7 @@ test('loads the first-person shotgun view model and animation state machine', as
     if (message.type() === 'error') errors.push(message.text());
   });
 
-  await page.goto('/');
+  await page.goto('/?preview=weapon');
   await page.waitForFunction(() => window.clay?.weapon?.isLoaded === true, undefined, {
     timeout: 60_000,
   });

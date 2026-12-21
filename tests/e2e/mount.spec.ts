@@ -33,7 +33,7 @@ const lookOnce = (page: Page, counts: number) =>
   }, counts);
 
 async function bootWeapon(page: Page): Promise<void> {
-  await page.goto('/');
+  await page.goto('/?preview=weapon');
   await page.waitForFunction(() => window.clay?.weapon?.isLoaded === true, undefined, {
     timeout: 60_000,
   });

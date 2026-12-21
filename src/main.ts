@@ -2,7 +2,7 @@ import { Color, REVISION } from 'three';
 import { detectCapabilities, detectWebGPU } from '@core/capabilities';
 import { config } from '@core/config';
 import { Game } from '@core/Game';
-import { loadPreviewVenue } from '@environment/previewVenue';
+import { loadPreviewVenue, type PreviewVenueOptions } from '@environment/previewVenue';
 import { showUnsupportedScreen } from '@ui/UnsupportedScreen';
 import type { DebugTools } from './debug';
 import './style.css';
@@ -14,6 +14,27 @@ if (!container) throw new Error('#app container not found');
 const params = new URLSearchParams(window.location.search);
 const testScene = __DEBUG__ ? params.get('scene') : null;
 const seed = testScene ? Number(params.get('seed') ?? 1) : undefined;
+
+/**
+ * Debug/test-only URL presets (`?preview=...`) that load just the part of the venue a test
+ * needs, so e2e flows don't pay for dense vegetation + layout + weapon during boot on
+ * software WebGL. Without the param (or in production) the full preview venue loads.
+ */
+function previewOptions(): PreviewVenueOptions | undefined {
+  if (!__DEBUG__ || testScene) return undefined;
+  switch (params.get('preview')) {
+    case 'terrain':
+      return { layout: false, vegetation: false, weapon: false };
+    case 'layout':
+      return { vegetation: false, weapon: false };
+    case 'vegetation':
+      return { layout: false, weapon: false };
+    case 'weapon':
+      return { layout: false, vegetation: false };
+    default:
+      return undefined;
+  }
+}
 
 let game: Game | undefined;
 let debugTools: DebugTools | undefined;
@@ -34,7 +55,7 @@ async function boot(game: Game): Promise<void> {
     debugTools = await installDebugTools(game);
   }
   await game.start();
-  await loadPreviewVenue(game.engine);
+  await loadPreviewVenue(game.engine, previewOptions());
 }
 
 // Check WebGL 2 before creating the engine; show a friendly page instead of a blank screen

@@ -15,7 +15,7 @@ declare global {
 }
 
 async function boot(page: Page): Promise<void> {
-  await page.goto('/');
+  await page.goto('/?preview=terrain');
   await expect(page.locator('html')).toHaveAttribute('data-game-state', 'menu', {
     timeout: 30_000,
   });
