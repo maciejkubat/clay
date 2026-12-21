@@ -6,8 +6,10 @@ import {
   Group,
   InstancedMesh,
   Matrix4,
+  MeshDepthMaterial,
   MeshStandardMaterial,
   Quaternion,
+  RGBADepthPacking,
   Vector3,
   type WebGLProgramParametersWithUniforms,
 } from 'three';
@@ -183,6 +185,7 @@ export class GrassSystem implements System<Engine> {
   private terrain: TerrainSystem | undefined;
   private mask: VegetationMask | undefined;
   private material: GrassMaterial | undefined;
+  private depthMaterial: MeshDepthMaterial | undefined;
   private geometry: BufferGeometry | undefined;
   private root: Group | undefined;
   private chunks: GrassChunk[] = [];
@@ -212,6 +215,37 @@ export class GrassSystem implements System<Engine> {
     this.engine = engine;
     this.wind = engine.systems.require<WindSystem>('wind');
     this.material = new GrassMaterial(this.wind.uniforms);
+    // Shadow-map depth material with the same wind bend, so grass shadows sway with the blades.
+    this.depthMaterial = new MeshDepthMaterial({
+      depthPacking: RGBADepthPacking,
+      side: DoubleSide,
+    });
+    const windUniforms = this.wind.uniforms;
+    this.depthMaterial.onBeforeCompile = (shader: WebGLProgramParametersWithUniforms) => {
+      Object.assign(shader.uniforms, windUniforms);
+      shader.vertexShader = shader.vertexShader
+        .replace('#include <common>', `#include <common>\n${VERTEX_COMMON}`)
+        .replace(
+          '#include <project_vertex>',
+          /* glsl */ `
+          vec4 grassWorld = vec4(transformed, 1.0);
+          #ifdef USE_INSTANCING
+            grassWorld = instanceMatrix * grassWorld;
+          #endif
+          grassWorld = modelMatrix * grassWorld;
+          float grassHeight = clamp(position.y, 0.0, 1.0);
+          float grassPhase = dot(grassWorld.xz, vec2(0.37, 0.23)) + uWindTime * (1.2 + uWindStrength * 0.8);
+          float grassSway = sin(grassPhase) * 0.65 + sin(grassPhase * 1.73 + 1.2) * 0.35;
+          float grassBend = grassHeight * grassHeight;
+          float grassAmp = uWindStrength * (0.55 + 0.45 * uWindGust);
+          grassWorld.xz += uWindDirection * (grassSway * grassAmp * grassBend * 0.45);
+          grassWorld.xz += vec2(-uWindDirection.y, uWindDirection.x) * (sin(grassPhase * 2.1 + 0.7) * grassAmp * grassBend * 0.08);
+          vec4 mvPosition = viewMatrix * grassWorld;
+          gl_Position = projectionMatrix * mvPosition;
+          `,
+        );
+    };
+    this.depthMaterial.customProgramCacheKey = () => 'clay-grass-depth-1';
     this.geometry = createBladeGeometry();
     this.root = new Group();
     this.root.name = 'Grass';
@@ -262,6 +296,8 @@ export class GrassSystem implements System<Engine> {
     this.geometry = undefined;
     this.material?.dispose();
     this.material = undefined;
+    this.depthMaterial?.dispose();
+    this.depthMaterial = undefined;
     this.engine = undefined;
     this.terrain = undefined;
     this.mask = undefined;
@@ -288,8 +324,9 @@ export class GrassSystem implements System<Engine> {
       const mesh = new InstancedMesh(geometry, material, this.maxPerChunk);
       mesh.name = `GrassChunk${i}`;
       mesh.frustumCulled = false;
-      mesh.castShadow = false;
-      mesh.receiveShadow = false;
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      if (this.depthMaterial) mesh.customDepthMaterial = this.depthMaterial;
       mesh.count = 0;
       const chunk: GrassChunk = {
         mesh,

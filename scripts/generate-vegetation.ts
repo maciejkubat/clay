@@ -19,7 +19,9 @@ const TERRAIN_DIR = resolve(ROOT, 'assets-src/terrain/countryside');
 const OUT = resolve(TERRAIN_DIR, 'terrain_countryside_VegetationMask.png');
 const LAYOUT = resolve(ROOT, 'assets-src/venues/countryside/layout.json');
 const SIZE_M = 1024;
-const RES = 512;
+// 1 m per mask texel: small footprints (stations, fences, benches) are otherwise lost to
+// bilinear sampling and grass grows through the prop meshes.
+const RES = 1024;
 const HEIGHT_SCALE = 120;
 
 /** Minimal 16-bit grayscale PNG decoder (same format as the terrain heightmap). */
@@ -110,15 +112,17 @@ function boxDistance(
 
 function footprint(item: LayoutItem): { halfX: number; halfZ: number } {
   const kind = String(item.props?.kind ?? '');
-  if (kind === 'trap_house') return { halfX: 7.4, halfZ: 2.1 };
-  if (kind === 'high_house' || kind === 'low_house') return { halfX: 2.1, halfZ: 1.9 };
-  if (item.asset.includes('struct_shooting_station')) return { halfX: 0.75, halfZ: 0.75 };
-  if (item.asset.includes('prop_station_marker')) return { halfX: 0.25, halfZ: 0.25 };
-  if (item.asset.includes('prop_fence')) return { halfX: 1.25, halfZ: 0.2 };
-  if (item.asset.includes('prop_bench')) return { halfX: 1.0, halfZ: 0.35 };
-  if (item.asset.includes('prop_signage')) return { halfX: 1.1, halfZ: 0.25 };
+  if (kind === 'trap_house') return { halfX: 7.9, halfZ: 2.6 };
+  if (kind === 'high_house' || kind === 'low_house') return { halfX: 2.4, halfZ: 2.2 };
+  if (item.asset.includes('struct_shooting_station')) return { halfX: 1.1, halfZ: 1.1 };
+  if (item.asset.includes('prop_station_marker')) return { halfX: 0.45, halfZ: 0.45 };
+  if (item.asset.includes('prop_fence')) return { halfX: 1.5, halfZ: 0.5 };
+  if (item.asset.includes('prop_bench')) return { halfX: 1.25, halfZ: 0.65 };
+  if (item.asset.includes('prop_signage')) return { halfX: 1.3, halfZ: 0.55 };
+  if (item.asset.includes('prop_clay_box')) return { halfX: 0.7, halfZ: 0.65 };
+  if (item.asset.includes('prop_shell_bin')) return { halfX: 0.55, halfZ: 0.55 };
   if (kind === 'debris_scatter') return { halfX: 0, halfZ: 0 }; // tiny, grass can grow through
-  return { halfX: 0.5, halfZ: 0.5 };
+  return { halfX: 0.65, halfZ: 0.65 };
 }
 
 async function main(): Promise<void> {
@@ -190,7 +194,9 @@ async function main(): Promise<void> {
       let structureMask = 1;
       for (const s of structures) {
         const dist = boxDistance(x, z, s.x, s.z, s.halfX, s.halfZ, s.rotation);
-        structureMask = Math.min(structureMask, smoothstep(-0.15, 0.9, dist));
+        // Keep grass out of the footprint and a margin around it so bilinear mask sampling
+        // still yields zero at the object and blades don't poke through decks/fences/walls.
+        structureMask = Math.min(structureMask, smoothstep(0.15, 0.9, dist));
       }
       const grassNoise = 0.78 + 0.22 * (fbm(noiseA, x * 0.035, z * 0.035, 3) * 0.5 + 0.5);
       const grass = Math.max(0, Math.min(1, (1 - pathMask) * steep * structureMask * grassNoise));
