@@ -21,7 +21,7 @@ test('loads dense grass, trees, bushes and wind at runtime', async ({ page }) =>
     if (message.type() === 'error') errors.push(message.text());
   });
 
-  await page.goto('/');
+  await page.goto('/?preview=vegetation');
   await page.waitForFunction(
     () => {
       const game = window.clay;

@@ -17,6 +17,11 @@ export interface CameraRigOptions {
 
 const MAX_PITCH = MathUtils.degToRad(89);
 
+/** Mounted/aiming FOV multiplier (T-3.2.4): a small zoom when the gun is shouldered. */
+export const MOUNT_FOV_SCALE = 0.85;
+// Subtle eye shift toward the rib/bead alignment when mounted (metres).
+const MOUNT_EYE_OFFSET = { x: 0.035, y: 0.018 } as const;
+
 /**
  * Camera hierarchy for the player plus a free spectator camera.
  *
@@ -41,11 +46,14 @@ export class CameraRig {
   private _yaw = 0;
   private _pitch = 0;
   private eyeHeight: number;
+  private baseFov: number;
+  private _mountBlend = 0;
 
   constructor(options: CameraRigOptions = {}) {
     const near = options.near ?? 0.05;
     const far = options.far ?? 5000;
     this.eyeHeight = options.eyeHeight ?? 1.7;
+    this.baseFov = options.fov ?? 70;
 
     this.root.name = 'CameraRig';
     this.head.name = 'CameraRig.head';
@@ -90,6 +98,11 @@ export class CameraRig {
     return this._xr;
   }
 
+  /** 0 = hip/unmounted framing, 1 = rib/bead aiming framing (T-3.2.1). */
+  get mountBlend(): number {
+    return this._mountBlend;
+  }
+
   setMode(mode: CameraMode): void {
     if (mode === this._mode) return;
     if (mode === 'spectator') {
@@ -108,8 +121,19 @@ export class CameraRig {
   }
 
   setFov(fov: number): void {
-    this.playerCamera.fov = fov;
-    this.playerCamera.updateProjectionMatrix();
+    this.baseFov = fov;
+    this.applyMountView();
+  }
+
+  /**
+   * Blends the player camera between hip framing (0) and mounted rib/bead framing (1):
+   * narrows the FOV slightly and shifts the eye toward the gun (T-3.2.1, T-3.2.4).
+   */
+  setMountBlend(blend: number): void {
+    const next = MathUtils.clamp(blend, 0, 1);
+    if (next === this._mountBlend) return;
+    this._mountBlend = next;
+    this.applyMountView();
   }
 
   /** Places the player on a shooting station (ground position). */
@@ -155,5 +179,16 @@ export class CameraRig {
   /** World-space eye position. */
   getEyePosition(target = new Vector3()): Vector3 {
     return this.playerCamera.getWorldPosition(target);
+  }
+
+  private applyMountView(): void {
+    const fov = MathUtils.lerp(this.baseFov, this.baseFov * MOUNT_FOV_SCALE, this._mountBlend);
+    this.playerCamera.fov = fov;
+    this.playerCamera.updateProjectionMatrix();
+    this.playerCamera.position.set(
+      MOUNT_EYE_OFFSET.x * this._mountBlend,
+      MOUNT_EYE_OFFSET.y * this._mountBlend,
+      0,
+    );
   }
 }

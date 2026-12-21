@@ -21,7 +21,7 @@ test('loads the countryside range layout onto the terrain', async ({ page }) => 
     if (message.type() === 'error') errors.push(message.text());
   });
 
-  await page.goto('/');
+  await page.goto('/?preview=layout');
   await page.waitForFunction(
     () => {
       const layout = window.clay?.engine.systems.get<VenueLayoutSystem>('venue-layout');

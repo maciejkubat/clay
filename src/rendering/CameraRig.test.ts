@@ -1,6 +1,6 @@
 import { MathUtils, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
-import { CameraRig } from './CameraRig';
+import { CameraRig, MOUNT_FOV_SCALE } from './CameraRig';
 import { RenderLayer } from './RenderLayer';
 
 function updated(rig: CameraRig): CameraRig {
@@ -83,5 +83,26 @@ describe('CameraRig', () => {
     expect(rig.playerCamera.aspect).toBe(2);
     expect(rig.weaponCamera.aspect).toBe(2);
     expect(rig.spectatorCamera.aspect).toBe(2);
+  });
+
+  it('blends the camera FOV and eye offset between hip and mounted framing', () => {
+    const rig = new CameraRig({ fov: 70 });
+    expect(rig.mountBlend).toBe(0);
+    expect(rig.playerCamera.fov).toBeCloseTo(70);
+    rig.setMountBlend(1);
+    expect(rig.mountBlend).toBe(1);
+    expect(rig.playerCamera.fov).toBeCloseTo(70 * MOUNT_FOV_SCALE);
+    expect(rig.playerCamera.position.x).toBeGreaterThan(0);
+    expect(rig.playerCamera.position.y).toBeGreaterThan(0);
+    // Changing the player's base FOV keeps the mounted multiplier
+    rig.setFov(80);
+    expect(rig.playerCamera.fov).toBeCloseTo(80 * MOUNT_FOV_SCALE);
+    rig.setMountBlend(0);
+    expect(rig.playerCamera.fov).toBeCloseTo(80);
+    expect(rig.playerCamera.position.x).toBeCloseTo(0);
+    expect(rig.playerCamera.position.y).toBeCloseTo(0);
+    rig.setMountBlend(0.5);
+    expect(rig.mountBlend).toBeCloseTo(0.5);
+    expect(rig.playerCamera.fov).toBeCloseTo(80 * (1 - 0.5 * (1 - MOUNT_FOV_SCALE)));
   });
 });

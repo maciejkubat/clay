@@ -320,12 +320,17 @@ _This epic comes first because every other epic depends on it._
   - `WeaponAnimator.ts`: `AnimationMixer`-based state machine with cross-fades, looping `idle`, one-shot clips, `playSequence()` chains, `onFinished` callbacks and `next` (default `idle`, or `null` to hold open/unmounted). `WeaponSystem` triggers `fire` on left click and toggles `mount`/`unmount` on right-mouse presses (a tap mounts and stays mounted; another tap unmounts; releasing does not lower the gun). Two-shell ammo tracking: after the second shot `fire` finishes, `open -> eject -> load -> close` plays automatically and refills both shells; `R` also reloads when mounted. Exposes `play`/`playOnce`/`clipNames`/`currentAnimation`/`isMounted`/`shells`/`isReloading`; unit tests + asset clip test + e2e weapon test cover clip order and reload sequence.
 - **Docs:** [`docs/weapon.md`](./weapon.md).
 
-### US-3.2: Mount & aim `[M1]`
+### US-3.2: Mount & aim `[M1]` ✅ Done (2026-12-21)
 
-- [ ] **T-3.2.1** Add a mount/unmount input action with a blended camera transition to the rib/bead alignment (Dev). _4h_
-- [ ] **T-3.2.2** Add separate sensitivity for hip and mounted aiming (Dev). _1h_
-- [ ] **T-3.2.3** Add an optional low-gun start rule (mounting only after "Pull") (Dev). _2h_
-- [ ] **T-3.2.4** Narrow the FOV when mounted (optional, small zoom) (Dev). _1h_
+- [x] **T-3.2.1** Add a mount/unmount input action with a blended camera transition to the rib/bead alignment (Dev). _4h_
+  - Right mouse (`mount` action) cycles three gun positions: hip → mounted → unmounted → hip (default start is hip). `WeaponSystem` smoothly blends `mountBlend` over ~0.25 s, moving the **whole model** (barrel, receiver, stock, hands) from hip pose `(0.18,-0.12,-0.28)` to bead-aligned pose `(0,-0.105,-0.35)` with a small pitch (-0.04 rad); unmounted holds the lowered `unmount` clip and unmounted → hip plays `mount` back to `idle`. `CameraRig.setMountBlend()` also shifts the player eye toward the rib.
+- [x] **T-3.2.2** Add separate sensitivity for hip and mounted aiming (Dev). _1h_
+  - `PlayerLook` now reads `WeaponSystem.isMounted` instead of the old held-button workaround; hip uses `controls.mouseSensitivity`, mounted uses `controls.mountedSensitivity` (both editable in the Controls panel). E2E verifies yaw delta per mouse count in both states.
+- [x] **T-3.2.3** Add an optional low-gun start rule (mounting only after "Pull") (Dev). _2h_
+  - `gameplay.lowGunStart` setting: when enabled, the weapon loads unmounted/lowered with `pullReady=false`; right-click cycles to hip first, then hip → mounted is ignored until the `pull` action (`Space`) is called. Unmounting clears `pullReady` so the next mount needs another Pull. Debug **Weapon** folder monitors stance/low-gun/pull state.
+- [x] **T-3.2.4** Narrow the FOV when mounted (optional, small zoom) (Dev). _1h_
+  - `CameraRig` stores base FOV and applies `MOUNT_FOV_SCALE = 0.85` blended by `mountBlend` (70° → 59.5°), also preserving the mounted zoom when `graphics.fov` changes. Unit test covers FOV/eye offset blending.
+- **Tests:** `CameraRig.test.ts` mount blend; `tests/e2e/mount.spec.ts` hip/mounted/unmounted cycle, whole-model mounted pose, FOV/sensitivity and low-gun start rule; `tests/e2e/weapon.spec.ts` verifies the three-position cycle.
 
 ### US-3.3: Firing & shot pattern `[M1]`
 

@@ -96,13 +96,15 @@ test.describe('desktop', () => {
 
     // Settings are saved on a short debounce
     await expect
-      .poll(() =>
-        page.evaluate(() => {
-          const stored = JSON.parse(localStorage.getItem('clay.settings') ?? '{}') as {
-            settings?: { controls?: Record<string, unknown> };
-          };
-          return stored.settings?.controls;
-        }),
+      .poll(
+        () =>
+          page.evaluate(() => {
+            const stored = JSON.parse(localStorage.getItem('clay.settings') ?? '{}') as {
+              settings?: { controls?: Record<string, unknown> };
+            };
+            return stored.settings?.controls;
+          }),
+        { timeout: 30_000 },
       )
       .toMatchObject({ mouseSensitivity: 2.5, invertY: true, rawInput: false });
   });

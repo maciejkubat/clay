@@ -16,16 +16,40 @@ import {
 
 export const WEAPON_SHOTGUN_ASSET = 'weapons/weapon_shotgun_ou/weapon_shotgun_ou.glb';
 
-/** Base pose of the shotgun view model in weapon-camera space (metres/radians). */
+/** Hip pose of the shotgun view model in weapon-camera space (metres/radians). */
 export const WEAPON_VIEW_MODEL_POSE = {
   position: [0.18, -0.12, -0.28] as const,
   rotationY: Math.PI,
+  pitchX: 0,
   scale: 1,
+};
+
+/** Mounted pose aligned to the bead/rib (US-3.2, T-3.2.1): the whole model — barrel,
+ * receiver, stock and hands — moves forward and to screen centre together, pitched down
+ * slightly so the bead lines up with the crosshair and the stock sits below the sight line. */
+export const WEAPON_MOUNTED_POSE = {
+  position: [0, -0.105, -0.35] as const,
+  rotationY: Math.PI,
+  pitchX: -0.04,
+  scale: 1,
+};
+
+/** Three cycling gun positions (US-3.2): lowered/out of view, hip ready, shouldered. */
+export type WeaponStance = 'unmounted' | 'hip' | 'mounted';
+
+const STANCE_CYCLE: Record<WeaponStance, WeaponStance> = {
+  hip: 'mounted',
+  mounted: 'unmounted',
+  unmounted: 'hip',
 };
 
 interface WeaponDebugInfo {
   loaded: boolean;
+  stance: WeaponStance;
   mounted: boolean;
+  mountBlend: number;
+  lowGunStart: boolean;
+  pullReady: boolean;
   shells: number;
   reloading: boolean;
   animation: string;
@@ -36,14 +60,16 @@ interface WeaponDebugInfo {
 }
 
 /**
- * First-person over-and-under shotgun view model (US-3.1): loads the Blender GLB, puts it on
- * the Weapon render layer (drawn by the separate weapon camera pass, T-3.1.4), drives the
- * rigged AnimationMixer clips (T-3.1.6) and layers procedural breathing/bob/look sway on
- * top (T-3.1.5).
+ * First-person over-and-under shotgun view model (US-3.1, US-3.2): loads the Blender GLB,
+ * puts it on the Weapon render layer (drawn by the separate weapon camera pass, T-3.1.4),
+ * drives the rigged AnimationMixer clips (T-3.1.6), cycles unmounted → hip → mounted with
+ * a whole-model blend to the bead-aligned pose (T-3.2.1), enforces the optional low-gun
+ * start rule (T-3.2.3) and layers procedural breathing/bob/look sway on top (T-3.1.5).
  */
 export class WeaponSystem implements System<Engine> {
   readonly name = 'weapon';
-  readonly order = SystemOrder.Camera + 15;
+  // Before PlayerLook so the mounted sensitivity/FOV state is current for this frame.
+  readonly order = SystemOrder.Camera - 5;
 
   readonly swayParams: WeaponSwayParams = { ...DEFAULT_SWAY_PARAMS };
 
@@ -54,7 +80,10 @@ export class WeaponSystem implements System<Engine> {
   private mixer: AnimationMixer | undefined;
   private _animator: WeaponAnimator | undefined;
   private _loaded = false;
-  private _mounted = true;
+  private _stance: WeaponStance = 'hip';
+  private mountBlend = 0;
+  private _lowGunStart = false;
+  private _pullCalledForMount = true;
   private _shells = 2;
   private _reloading = false;
   private time = 0;
@@ -79,7 +108,11 @@ export class WeaponSystem implements System<Engine> {
   };
   private readonly debugInfo: WeaponDebugInfo = {
     loaded: false,
-    mounted: true,
+    stance: 'hip',
+    mounted: false,
+    mountBlend: 0,
+    lowGunStart: false,
+    pullReady: true,
     shells: 2,
     reloading: false,
     animation: '',
@@ -98,9 +131,24 @@ export class WeaponSystem implements System<Engine> {
     return this._loaded;
   }
 
-  /** Whether the shotgun is currently shouldered/mounted (right mouse toggles it). */
+  /** Current gun position in the right-mouse cycle: unmounted → hip → mounted. */
+  get stance(): WeaponStance {
+    return this._stance;
+  }
+
+  /** Whether the shotgun is currently shouldered/mounted (aiming pose). */
   get isMounted(): boolean {
-    return this._mounted;
+    return this._stance === 'mounted';
+  }
+
+  /** Current 0..1 hip→mounted blend (camera FOV/eye offset and whole view-model pose). */
+  get mountBlendAmount(): number {
+    return this.mountBlend;
+  }
+
+  /** True once "Pull" has been called in low-gun start mode. */
+  get pullReady(): boolean {
+    return this._pullCalledForMount;
   }
 
   /** Loaded shells in the over-and-under (0–2). */
@@ -135,6 +183,22 @@ export class WeaponSystem implements System<Engine> {
     this.pivot = new Group();
     this.pivot.name = 'WeaponViewModelPivot';
     engine.rig.weaponCamera.add(this.pivot);
+    this.cleanup.push(
+      engine.settings.select(
+        (s) => s.gameplay.lowGunStart,
+        (lowGunStart) => {
+          this._lowGunStart = lowGunStart;
+          if (lowGunStart) {
+            if (this._stance !== 'mounted' && this._pullCalledForMount) {
+              this._pullCalledForMount = false;
+            }
+          } else {
+            this._pullCalledForMount = true;
+          }
+        },
+        { immediate: true },
+      ),
+    );
     this.registerDebug(engine);
   }
 
@@ -158,8 +222,9 @@ export class WeaponSystem implements System<Engine> {
         }
       }
     });
+    root.rotation.order = 'YXZ';
     root.position.set(...WEAPON_VIEW_MODEL_POSE.position);
-    root.rotation.y = WEAPON_VIEW_MODEL_POSE.rotationY;
+    root.rotation.set(WEAPON_VIEW_MODEL_POSE.pitchX, WEAPON_VIEW_MODEL_POSE.rotationY, 0);
     root.scale.setScalar(WEAPON_VIEW_MODEL_POSE.scale);
     this.pivot.add(root);
     this.modelRoot = root;
@@ -167,7 +232,23 @@ export class WeaponSystem implements System<Engine> {
 
     this.mixer = new AnimationMixer(root);
     this._animator = new WeaponAnimator(this.mixer, gltf.animations);
-    this._animator.playLoop('idle');
+    this._lowGunStart = this.engine.settings.current.gameplay.lowGunStart;
+    if (this._lowGunStart) {
+      // Low-gun start (T-3.2.3): begin unmounted/lowered until the player calls "Pull".
+      this._stance = 'unmounted';
+      this._pullCalledForMount = false;
+      this.mountBlend = 0;
+      this._animator.playOnce('unmount', { next: null, fade: 0 });
+      this._animator.update(10); // hold the lowered end pose immediately
+    } else {
+      // Default view is the hip position; RMB cycles hip → mounted → unmounted → hip.
+      this._stance = 'hip';
+      this._pullCalledForMount = true;
+      this.mountBlend = 0;
+      this._animator.playLoop('idle');
+    }
+    this.applyViewModelPose();
+    this.engine.rig.setMountBlend(this.mountBlend);
     this._loaded = true;
     this.debugInfo.loaded = true;
     this.debugInfo.clips = this._animator.clipNames.join(', ');
@@ -208,24 +289,27 @@ export class WeaponSystem implements System<Engine> {
       state.wasPressed('reload') &&
       !this._animator?.isOneShotActive &&
       !this._reloading &&
-      this._mounted &&
+      this._stance !== 'unmounted' &&
       this._shells < 2
     ) {
       this.startReloadSequence();
     }
-    // Right mouse toggles the mounted state: a tap mounts and stays mounted; another tap
-    // unmounts. Releasing the button no longer lowers the gun.
+    if (state.wasPressed('pull')) this._pullCalledForMount = true;
+    // Right mouse cycles the three gun positions: hip → mounted → unmounted → hip.
+    // With low-gun start enabled, entering the mounted position requires "Pull".
     if (state.wasPressed('mount') && !this._animator?.isOneShotActive && !this._reloading) {
-      if (this._mounted) {
-        this._mounted = false;
-        this.playOnce('unmount', { next: null });
-      } else {
-        this._mounted = true;
-        this.playOnce('mount', { next: 'idle' });
-      }
+      this.cycleStance();
     }
 
     this._animator?.update(dt);
+
+    // Blended hip -> rib/bead camera transition (T-3.2.1) and mounted FOV zoom (T-3.2.4).
+    const targetBlend = this._stance === 'mounted' ? 1 : 0;
+    const blendRate = dt > 0 ? Math.min(1, 1 - Math.exp(-dt * 14)) : 0;
+    this.mountBlend += (targetBlend - this.mountBlend) * blendRate;
+    if (Math.abs(targetBlend - this.mountBlend) < 0.001) this.mountBlend = targetBlend;
+    this.applyViewModelPose();
+    this.engine.rig.setMountBlend(this.mountBlend);
 
     // Movement bob from the player's root velocity (smoothed)
     const position = this.engine.rig.root.position;
@@ -250,12 +334,16 @@ export class WeaponSystem implements System<Engine> {
     sway.bobPhase = this.bobPhase;
     sway.lookX = state.look.x;
     sway.lookY = state.look.y;
-    sway.mounted = this._mounted;
+    sway.mounted = this._stance === 'mounted';
     computeWeaponSway(sway, this.swayParams, this.swayOffset);
     this.pivot.position.set(this.swayOffset.x, this.swayOffset.y, this.swayOffset.z);
     this.pivot.rotation.set(this.swayOffset.rotX, this.swayOffset.rotY, this.swayOffset.rotZ);
 
-    this.debugInfo.mounted = this._mounted;
+    this.debugInfo.stance = this._stance;
+    this.debugInfo.mounted = this._stance === 'mounted';
+    this.debugInfo.mountBlend = this.mountBlend;
+    this.debugInfo.lowGunStart = this._lowGunStart;
+    this.debugInfo.pullReady = this._pullCalledForMount;
     this.debugInfo.shells = this._shells;
     this.debugInfo.reloading = this._reloading;
     this.debugInfo.animation = this.currentAnimation ?? '';
@@ -268,7 +356,6 @@ export class WeaponSystem implements System<Engine> {
   startReloadSequence(): void {
     if (!this._animator || this._reloading) return;
     this._reloading = true;
-    this._mounted = true;
     const spent = Math.max(0, 2 - this._shells);
     const started = this._animator.playSequence(['open', 'eject', 'load', 'close'], {
       onClip: (clip) => {
@@ -283,6 +370,48 @@ export class WeaponSystem implements System<Engine> {
       },
     });
     if (!started) this._reloading = false;
+  }
+
+  private cycleStance(): void {
+    const next = STANCE_CYCLE[this._stance];
+    if (next === 'mounted' && this._lowGunStart && !this._pullCalledForMount) return;
+    this.setStance(next);
+  }
+
+  private setStance(next: WeaponStance): void {
+    const previous = this._stance;
+    if (next === previous) return;
+    this._stance = next;
+    if (next === 'unmounted') {
+      this._pullCalledForMount = false;
+      this.playOnce('unmount', { next: null });
+    } else if (next === 'hip') {
+      // Raising from the lowered/unmounted pose plays the mount clip back to idle.
+      if (previous === 'unmounted') this.playOnce('mount', { next: 'idle' });
+      else this.play('idle', { loop: true });
+    }
+    // hip -> mounted keeps the idle loop running; the whole view model blends to the
+    // shouldered pose and the camera FOV/eye offset follows mountBlend.
+  }
+
+  private applyViewModelPose(): void {
+    if (!this.modelRoot) return;
+    const hip = WEAPON_VIEW_MODEL_POSE.position;
+    const mounted = WEAPON_MOUNTED_POSE.position;
+    const t = this.mountBlend;
+    // Apply the same translation and pitch to the whole model root so barrel, receiver,
+    // stock and hands all move together between hip and mounted positions.
+    this.modelRoot.position.set(
+      hip[0] + (mounted[0] - hip[0]) * t,
+      hip[1] + (mounted[1] - hip[1]) * t,
+      hip[2] + (mounted[2] - hip[2]) * t,
+    );
+    this.modelRoot.rotation.x =
+      WEAPON_VIEW_MODEL_POSE.pitchX +
+      (WEAPON_MOUNTED_POSE.pitchX - WEAPON_VIEW_MODEL_POSE.pitchX) * t;
+    this.modelRoot.rotation.y =
+      WEAPON_VIEW_MODEL_POSE.rotationY +
+      (WEAPON_MOUNTED_POSE.rotationY - WEAPON_VIEW_MODEL_POSE.rotationY) * t;
   }
 
   dispose(): void {
@@ -301,7 +430,11 @@ export class WeaponSystem implements System<Engine> {
     const folder = engine.debug.folder('Weapon');
     folder
       .monitor(this.debugInfo, 'loaded')
+      .monitor(this.debugInfo, 'stance')
       .monitor(this.debugInfo, 'mounted')
+      .monitor(this.debugInfo, 'mountBlend', { decimals: 2, label: 'mount blend' })
+      .monitor(this.debugInfo, 'lowGunStart', { label: 'low-gun start' })
+      .monitor(this.debugInfo, 'pullReady', { label: 'pull called' })
       .monitor(this.debugInfo, 'shells')
       .monitor(this.debugInfo, 'reloading')
       .monitor(this.debugInfo, 'animation')
