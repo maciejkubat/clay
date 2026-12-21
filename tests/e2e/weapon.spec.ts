@@ -72,35 +72,41 @@ test('loads the first-person shotgun view model and animation state machine', as
     timeout: 30_000,
   });
 
-  // Right mouse taps toggle mount/unmount, and mount works again from the unmounted state.
+  // Right mouse cycles the three positions: hip (initial) -> mounted -> unmounted -> hip.
   const tapMount = () =>
     page.evaluate(() => {
       const state = window.clay.input.state;
       state.press('Mouse:2');
       state.release('Mouse:2');
     });
-  const settled = (mounted: boolean, animation: string) =>
+  const settled = (stance: string, animation: string) =>
     page.waitForFunction(
-      ({ mounted, animation }) => {
+      ({ stance, animation }) => {
         const weapon = window.clay.weapon;
         return (
-          weapon.isMounted === mounted &&
+          weapon.stance === stance &&
           weapon.currentAnimation === animation &&
           !weapon.animator?.isOneShotActive
         );
       },
-      { mounted, animation },
+      { stance, animation },
       { timeout: 30_000 },
     );
 
+  expect(await page.evaluate(() => window.clay.weapon.stance)).toBe('hip');
+
   await tapMount();
-  await settled(false, 'unmount');
+  await settled('mounted', 'idle');
+  expect(await page.evaluate(() => window.clay.weapon.isMounted)).toBe(true);
+
+  await tapMount();
+  await settled('unmounted', 'unmount');
   // Releasing the button must not change the held unmounted state
   await page.evaluate(() => window.clay.input.state.release('Mouse:2'));
   expect(await page.evaluate(() => window.clay.weapon.isMounted)).toBe(false);
 
   await tapMount();
-  await settled(true, 'idle');
+  await settled('hip', 'idle');
   const gunOffset = await page.evaluate(() => {
     const gun = window.clay.weapon.viewModel?.getObjectByName('gun');
     return gun ? gun.position.length() : 0;

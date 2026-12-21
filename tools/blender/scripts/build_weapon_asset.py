@@ -467,9 +467,9 @@ def build_gun_parts():
     )
     parts.append(add_box((0.058, 0.015, 0.072), (0, -0.158, 0.012), steel, bevel=0.006, bone="gun"))
     # Top lever (animated on open/close)
-    parts.append(add_box((0.018, 0.065, 0.010), (0.012, -0.045, 0.064), steel, bevel=0.004, bone="lever"))
+    parts.append(add_box((0.018, 0.065, 0.010), (0, -0.045, 0.064), steel, bevel=0.004, bone="lever"))
     parts.append(
-        add_sphere(0.008, (1.25, 1.0, 0.75), (0.040, -0.01, 0.065), steel, bone="lever", segments=10, rings=6)
+        add_sphere(0.008, (1.25, 1.0, 0.75), (0, -0.014, 0.065), steel, bone="lever", segments=10, rings=6)
     )
 
     # --- Trigger guard / triggers

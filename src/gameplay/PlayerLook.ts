@@ -3,6 +3,7 @@ import type { InputManager } from '@core/input/InputManager';
 import type { Settings } from '@core/settings/settingsSchema';
 import { SystemOrder, type System } from '@core/SystemRegistry';
 import type { CameraRig } from '@rendering/CameraRig';
+import type { WeaponSystem } from './WeaponSystem';
 
 /**
  * Radians of turn per mouse count at sensitivity 1. 0.0012 rad ≈ 0.069°, a little above the
@@ -43,21 +44,23 @@ export class PlayerLook implements System<Engine> {
   readonly order = SystemOrder.Camera;
   private engine: Engine | undefined;
   private input: InputManager | undefined;
+  private weapon: WeaponSystem | undefined;
 
   init(engine: Engine): void {
     this.engine = engine;
     this.input = engine.systems.require<InputManager>('input');
+    this.weapon = engine.systems.require<WeaponSystem>('weapon');
   }
 
   update(): void {
     if (!this.engine || !this.input) return;
     const { state } = this.input;
-    // Until the gun handling exists (US-3.2), holding the mount button counts as mounted
+    // Mounted (shouldered) aiming uses the separate mounted sensitivity (US-3.2, T-3.2.2).
     applyLook(
       this.engine.rig,
       state.look,
       this.engine.settings.current.controls,
-      state.isDown('mount'),
+      this.weapon?.isMounted ?? false,
     );
   }
 }
